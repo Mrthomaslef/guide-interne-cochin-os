@@ -638,6 +638,16 @@
     html.negatoscope .key-tcg .key-index {
       color: #1A1003;
     }
+    .key-cas {
+      border-color: var(--xray);
+    }
+    .key-cas .key-index {
+      background: var(--xray);
+      color: #fff;
+    }
+    html.negatoscope .key-cas .key-index {
+      color: #061018;
+    }
     .key-sub {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -847,6 +857,15 @@
           <h2 class="key-title">MSK TCG</h2>
           <div class="key-sub">428 CARTES D'IMAGERIE · BOOSTERS · CLASSEUR</div>
         </a>
+        <!-- 10 : CAS PÉDAGOGIQUES (QUIZ WHATSAPP D'HIPPOLYTE) -->
+        <a href="./cas-pedagogiques/index.html?v=2026-12-02.1" class="app-key key-cas span-2">
+          <div class="key-top">
+            <span class="key-index">10 // CAS PÉDAGOGIQUES</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Les cas d'Hippolyte</h2>
+          <div class="key-sub">QUIZ IRM · RÉPONSES · CORRECTIONS · PARTICIPATION</div>
+        </a>
       </main>
     </div>
   </div>
@@ -854,7 +873,7 @@
   <script>
     // Auto-update: home-screen web apps (iOS) keep old pages for a long time.
     // On open and when the app comes back to the foreground, compare with version.json and reload if newer.
-    const APP_VERSION = "2026-11-18.4";
+    const APP_VERSION = "2026-12-02.1";
     function checkForNewVersion() {
       return fetch(`version.json?ts=${Date.now()}`, { cache: "no-store" })
         .then(r => (r.ok ? r.json() : null))

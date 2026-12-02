@@ -1,0 +1,10 @@
+{
+  "name": "Cas pédagogiques — COCHIN·OS",
+  "short_name": "Cas Cochin",
+  "description": "Archive des quiz IRM d'Hippolyte (groupe WhatsApp Cas CCH) : énoncés, vidéos, réponses des internes et corrections.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F2EFE9",
+  "theme_color": "#F2EFE9",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

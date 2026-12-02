@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2EFE9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cas Cochin" />
+  <title>Cas pédagogiques — COCHIN·OS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=1" />
+  <link rel="apple-touch-icon" href="assets/icon.svg?v=1" />
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F2EFE9; --bg-card: #FAF8F4; --bg-well: #E5E0D5;
+      --ink: #11151C; --ink-soft: #4A5260; --ink-muted: #7B8391;
+      --line: #CFC9BC; --vermilion: #FF4D2D; --xray: #0284C7; --xray-soft: rgba(2,132,199,.11);
+      --emerald: #0D9488; --emerald-soft: rgba(13,148,136,.12); --amber: #D97706; --amber-soft: rgba(217,119,6,.12);
+      --violet: #7C3AED; --key-shadow: 0 4px 0 #C5BEB0; --radius: 16px;
+    }
+    html.negatoscope {
+      --bg: #070B10; --bg-card: #0F161F; --bg-well: #16202C;
+      --ink: #EEF5FC; --ink-soft: #93A8BF; --ink-muted: #586E85;
+      --line: #1E2C3B; --vermilion: #FF5B38; --xray: #38BDF8; --xray-soft: rgba(56,189,248,.14);
+      --emerald: #2DD4BF; --emerald-soft: rgba(45,212,191,.14); --amber: #F59E0B; --amber-soft: rgba(245,158,11,.15);
+      --violet: #A78BFA; --key-shadow: 0 4px 0 #030508;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    a, button, summary { touch-action: manipulation; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', -apple-system, sans-serif; overflow-x: hidden; }
+    @media (hover: none) and (pointer: coarse) { html, body { overscroll-behavior-y: contain; } }
+    .wrap { max-width: 860px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 48px); }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .back { font: 800 12px 'JetBrains Mono', monospace; color: var(--ink); text-decoration: none; border: 1.5px solid var(--line); background: var(--bg-card); border-radius: 10px; padding: 8px 10px; box-shadow: var(--key-shadow); }
+    .theme { margin-left: auto; font: 800 11px 'JetBrains Mono', monospace; background: var(--bg-card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+    h1 { font: 800 clamp(24px, 6vw, 34px)/1.05 'Space Grotesk', sans-serif; margin: 6px 0 4px; letter-spacing: -.02em; }
+    .lead { color: var(--ink-soft); font-size: 14px; margin: 0 0 16px; }
+    .tag { display: inline-block; font: 800 10.5px 'JetBrains Mono', monospace; letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; }
+    .t-xray { background: var(--xray-soft); color: var(--xray); }
+    .t-ok { background: var(--emerald-soft); color: var(--emerald); }
+    .t-wait { background: var(--amber-soft); color: var(--amber); }
+
+    /* Participation */
+    .panel { background: var(--bg-card); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+    .panel h2 { font: 800 12px 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--ink-muted); margin: 0 0 10px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--bg-well); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat b { display: block; font: 800 24px 'Space Grotesk', sans-serif; }
+    .stat span { font: 700 10.5px 'JetBrains Mono', monospace; color: var(--ink-muted); }
+    .board { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+    .board th { font: 800 10.5px 'JetBrains Mono', monospace; color: var(--ink-muted); text-align: center; padding: 6px 2px; border-bottom: 1.5px solid var(--line); }
+    .board th:first-child, .board td:first-child { text-align: left; width: 34%; }
+    .board td { padding: 7px 2px; border-bottom: 1px solid var(--line); text-align: center; overflow-wrap: anywhere; }
+    .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; line-height: 18px; font-size: 11px; font-weight: 800; color: #fff; background: var(--emerald); }
+    .dot.r { background: var(--ink-muted); }
+    .none { color: var(--line); }
+
+    /* Filtres */
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip { font: 800 11px 'JetBrains Mono', monospace; padding: 7px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg-card); color: var(--ink-soft); cursor: pointer; }
+    .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* Cas */
+    .case { background: var(--bg-card); border: 1.5px solid var(--line); border-left: 5px solid var(--xray); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .case-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .case-head .date { font: 700 11px 'JetBrains Mono', monospace; color: var(--ink-muted); margin-left: auto; }
+    .case h3 { font: 800 20px 'Space Grotesk', sans-serif; margin: 2px 0 8px; }
+    .ctx { white-space: pre-line; color: var(--ink-soft); font-size: 14px; margin: 0 0 10px; }
+    .qs { margin: 0 0 12px; padding-left: 20px; font-size: 14.5px; }
+    .qs li { margin: 3px 0; }
+    .vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .vids video { width: 100%; max-height: 360px; background: #000; border-radius: 10px; display: block; }
+    details { border: 1.5px solid var(--line); border-radius: 12px; margin-top: 8px; background: var(--bg); }
+    summary { cursor: pointer; padding: 10px 12px; font: 800 12px 'JetBrains Mono', monospace; list-style: none; display: flex; justify-content: space-between; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '▸'; transition: transform .15s; }
+    details[open] summary::after { transform: rotate(90deg); }
+    .thread { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { border-radius: 12px; padding: 8px 11px; font-size: 14px; line-height: 1.45; max-width: 92%; white-space: pre-line; overflow-wrap: anywhere; }
+    .msg .who { display: block; font: 800 10.5px 'JetBrains Mono', monospace; margin-bottom: 2px; color: var(--ink-muted); }
+    .msg.reponse, .msg.reformulation { background: var(--bg-well); align-self: flex-start; }
+    .msg.reformulation { opacity: .8; }
+    .msg.relance { background: var(--xray-soft); align-self: flex-end; }
+    .msg.correction { background: var(--emerald-soft); border: 1.5px solid var(--emerald); align-self: flex-end; }
+    .msg.correction .who { color: var(--emerald); }
+    .pending { font-size: 13px; color: var(--amber); font-weight: 600; padding: 4px 0 0; }
+    .corr-box { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .corr-box p { margin: 0; padding: 8px 11px; border-left: 3px solid var(--emerald); background: var(--emerald-soft); border-radius: 0 10px 10px 0; font-size: 14px; }
+    .empty { color: var(--ink-muted); font-size: 13px; padding: 0 12px 12px; }
+    footer { color: var(--ink-muted); font: 600 11px 'JetBrains Mono', monospace; text-align: center; margin-top: 20px; }
+
+    .ptr { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; margin-left: -18px; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-card); border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--vermilion); opacity: 0; pointer-events: none; z-index: 50; transition: opacity .15s; }
+    .ptr.spin svg { animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 520px) { .stats b { font-size: 20px; } .case { padding: 12px; } .board { font-size: 12.5px; } }
+  </style>
+</head>
+<body>
+  <div class="ptr" id="ptr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
+  <div class="wrap">
+    <header>
+      <a class="back" href="../index.html">← COCHIN·OS</a>
+      <button class="theme" id="themeBtn">NÉGATOSCOPE</button>
+    </header>
+    <span class="tag t-xray">10 // CAS PÉDAGOGIQUES</span>
+    <h1>Les cas d'Hippolyte</h1>
+    <p class="lead">Archive des quiz IRM postés dans le groupe WhatsApp <b>« Cas CCH »</b> — énoncés, vidéos, réponses des internes et corrections.</p>
+
+    <section class="panel" id="participation"></section>
+
+    <div class="filters" id="filters"></div>
+    <main id="cases"></main>
+    <footer id="foot"></footer>
+  </div>
+
+  <script src="data/embedded_data.js?v=2026-12-02.1"></script>
+  <script>
+    const D = window.CAS_DATA || { cases: [] };
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    const region = c => c.title.replace(/^IRM d[eu']s?\s*(l['e]\s*)?/i, '').trim();
+    let filter = 'tous';
+
+    function renderParticipation() {
+      const cases = D.cases;
+      const people = {};
+      cases.forEach(c => c.thread.forEach(t => {
+        if (t.kind !== 'reponse' && t.kind !== 'reformulation') return;
+        const p = people[t.who] ||= { name: t.who, cases: new Set(), msgs: 0, own: new Set() };
+        p.cases.add(c.id); p.msgs++;
+        if (t.kind === 'reponse') p.own.add(c.id);
+      }));
+      const list = Object.values(people).sort((a, b) => b.own.size - a.own.size || b.msgs - a.msgs);
+      const corrected = cases.filter(c => c.corrected).length;
+      const head = cases.map(c => `<th title="${esc(c.title)}">#${String(c.num).padStart(2, '0')}</th>`).join('');
+      const rows = list.map(p => `<tr><td><b>${esc(p.name)}</b></td>${cases.map(c =>
+        p.own.has(c.id) ? '<td><span class="dot">✓</span></td>' :
+        p.cases.has(c.id) ? '<td><span class="dot r" title="Reformulation">↺</span></td>' : '<td class="none">·</td>').join('')
+        }<td><b>${p.own.size}</b></td></tr>`).join('');
+      document.getElementById('participation').innerHTML = `
+        <h2>PARTICIPATION</h2>
+        <div class="stats">
+          <div class="stat"><b>${cases.length}</b><span>CAS</span></div>
+          <div class="stat"><b>${list.length}</b><span>PARTICIPANTS</span></div>
+          <div class="stat"><b>${corrected}/${cases.length}</b><span>CORRIGÉS</span></div>
+        </div>
+        ${list.length ? `<table class="board"><thead><tr><th>Interne</th>${head}<th>Σ</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="empty">Aucune réponse pour l\'instant.</p>'}`;
+    }
+
+    function renderFilters() {
+      const opts = [['tous', 'TOUS'], ['corriges', 'CORRIGÉS'], ['attente', 'EN ATTENTE']];
+      document.getElementById('filters').innerHTML = opts.map(([k, l]) =>
+        `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('');
+    }
+
+    function renderCases() {
+      const list = D.cases.filter(c => filter === 'tous' || (filter === 'corriges' ? c.corrected : !c.corrected))
+        .slice().sort((a, b) => b.num - a.num);
+      document.getElementById('cases').innerHTML = list.map(c => {
+        const answers = c.thread.filter(t => t.kind !== 'correction');
+        const corrs = c.thread.filter(t => t.kind === 'correction');
+        return `<article class="case" id="${c.id}">
+          <div class="case-head">
+            <span class="tag t-xray">CAS N°${String(c.num).padStart(3, '0')}</span>
+            <span class="tag ${c.corrected ? 't-ok' : 't-wait'}">${c.corrected ? 'CORRIGÉ' : 'CORRECTION À VENIR'}</span>
+            <span class="date">${fmtDate(c.date)} · ${c.time}</span>
+          </div>
+          <h3>${esc(c.title)}</h3>
+          ${c.context ? `<p class="ctx">${esc(c.context)}</p>` : ''}
+          <ol class="qs">${c.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
+          <div class="vids">${c.videos.map(v => `<video src="${v}" controls playsinline muted loop preload="metadata"></video>`).join('')}</div>
+          <details>
+            <summary><span>💬 RÉPONSES DES INTERNES (${c.participants.length})</span></summary>
+            ${c.thread.length ? `<div class="thread">${c.thread.map(t => `<div class="msg ${t.kind}"><span class="who">${esc(t.who)} · ${t.time}${t.kind === 'reformulation' ? ' · reformulation' : t.kind === 'relance' ? ' · relance' : t.kind === 'correction' ? ' · correction' : ''}</span>${esc(t.text)}</div>`).join('')}</div>` : '<p class="empty">Pas encore de réponse — à vous de jouer !</p>'}
+          </details>
+          <details>
+            <summary><span>✅ CORRECTION</span></summary>
+            ${corrs.length ? `<div class="corr-box">${corrs.map(t => `<p>${esc(t.text)}</p>`).join('')}</div>` : '<p class="empty pending">Correction à venir — Hippolyte la postera dans le groupe.</p>'}
+          </details>
+        </article>`;
+      }).join('') || '<p class="empty">Aucun cas dans ce filtre.</p>';
+    }
+
+    document.getElementById('filters').addEventListener('click', e => {
+      const b = e.target.closest('[data-f]'); if (!b) return;
+      filter = b.dataset.f; renderFilters(); renderCases();
+    });
+    // Une seule vidéo jouée à la fois
+    document.addEventListener('play', e => document.querySelectorAll('video').forEach(v => v !== e.target && v.pause()), true);
+
+    document.getElementById('foot').textContent = `Groupe « ${D.group} » · mis à jour ${D.updated || ''} · cas anonymisés`;
+    renderParticipation(); renderFilters(); renderCases();
+
+    // Thème partagé avec COCHIN·OS
+    const KEY = 'cochin_os_theme_v1';
+    const applyTheme = m => { document.documentElement.classList.toggle('negatoscope', m === 'negatoscope'); document.getElementById('themeBtn').textContent = m === 'negatoscope' ? 'PAPIER RADIO' : 'NÉGATOSCOPE'; };
+    applyTheme(localStorage.getItem(KEY) || 'papier');
+    document.getElementById('themeBtn').onclick = () => { const m = document.documentElement.classList.contains('negatoscope') ? 'papier' : 'negatoscope'; localStorage.setItem(KEY, m); applyTheme(m); };
+
+    // Pull-to-refresh (tactile + souris)
+    (() => {
+      const ptr = document.getElementById('ptr'); let y0 = null, dy = 0;
+      const start = y => { if (window.scrollY <= 0) { y0 = y; dy = 0; } };
+      const move = y => { if (y0 === null) return; dy = Math.max(0, y - y0); ptr.style.opacity = Math.min(1, dy / 80); ptr.style.transform = `translateY(${Math.min(dy, 90) / 2}px) rotate(${dy * 3}deg)`; };
+      const end = () => { if (y0 === null) return; if (dy > 80) { ptr.classList.add('spin'); navigator.vibrate?.(12); setTimeout(() => location.reload(), 250); } else { ptr.style.opacity = 0; } y0 = null; };
+      addEventListener('touchstart', e => start(e.touches[0].clientY), { passive: true });
+      addEventListener('touchmove', e => move(e.touches[0].clientY), { passive: true });
+      addEventListener('touchend', end);
+      addEventListener('mousedown', e => { if (!e.target.closest('video,button,a,summary')) start(e.clientY); });
+      addEventListener('mousemove', e => e.buttons && move(e.clientY));
+      addEventListener('mouseup', end);
+    })();
+  </script>
+</body>
+</html>
