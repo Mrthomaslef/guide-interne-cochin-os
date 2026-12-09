@@ -431,6 +431,87 @@
       transform: scale(0.97);
     }
 
+    /* Grille de numéros : 1 tuile = 1 poste, DECT mis en évidence */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .num-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      min-width: 0;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-well);
+      color: var(--ink);
+      text-decoration: none;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .num-tile:active { transform: scale(0.97); }
+    .num-label {
+      font-size: 10.5px;
+      line-height: 1.2;
+      color: var(--ink-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .num-value {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--xray);
+    }
+    .num-value .ico { font-size: 12px; opacity: 0.7; margin-left: auto; }
+    .num-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+    }
+    .num-tile.dect {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .num-tile.dect .num-value { color: var(--accent); }
+    .num-tile.main {
+      background: var(--call-bg);
+      border-color: var(--call-bg);
+    }
+    .num-tile.main .num-label { color: var(--call-fg); opacity: 0.75; }
+    .num-tile.main .num-value { color: var(--call-fg); }
+    .num-tile.fax { opacity: 0.6; border-style: dashed; }
+    .num-tile.fax .num-value { color: var(--ink-soft); }
+    .no-dect {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border: 1px dashed var(--line);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
     .call-btn {
       display: inline-flex;
       align-items: center;
@@ -1544,10 +1625,96 @@
       showToast(`Copié : ${text}`);
     }
 
+    // Découpe role + poste en numéros étiquetés { label, num, dect, fax }
+    let DECT_SET = new Set();
+    function rebuildDectSet() {
+      DECT_SET = new Set();
+      contacts.forEach(c => {
+        const nameDect = /^DECT\b/i.test(c.name || "");
+        String(c.role || "").split(/[•()]/).forEach(chunk => {
+          const nums = chunk.match(/\b1\d{4}\b/g);
+          if (nums && (nameDect || /\bDECT\b/i.test(chunk))) nums.forEach(n => DECT_SET.add(n));
+        });
+        String(c.poste || "").replace(/DECT\s*((?:1\d{4}\s*(?:&|et)?\s*)+)/gi, (m, g) => {
+          (g.match(/1\d{4}/g) || []).forEach(n => DECT_SET.add(n));
+          return m;
+        });
+      });
+    }
+
+    function parseNumbers(c) {
+      const out = [];
+      const seen = new Set();
+      const desc = [];
+      let pending = [];
+      let noDect = false;
+      const add = (num, label, hint) => {
+        if (seen.has(num)) return;
+        seen.add(num);
+        const isFax = /\bfax\b/i.test(label);
+        const cleanLabel = label
+          .replace(/\bDECT\b\s*:?/gi, "")
+          .replace(/^[\s:\-–—\/•,]+|[\s:\-–—\/•,]+$/g, "")
+          .trim();
+        out.push({
+          num,
+          label: cleanLabel,
+          fax: isFax,
+          dect: !isFax && (DECT_SET.has(num) || /\bDECT\b/i.test(hint || ""))
+        });
+      };
+      String(c.role || "").split(/[•()]/).forEach(raw => {
+        const chunk = raw.trim();
+        if (!chunk) return;
+        if (/pas de dect/i.test(chunk)) { noDect = true; }
+        const first = chunk.search(/\b1\d{4}\b/);
+        if (first < 0) {
+          const d = chunk.replace(/^[\s:\-–—\/&,]+|[\s:\-–—\/&,]+$/g, "");
+          if (d && !/pas de dect/i.test(d)) { desc.push(d); pending.push(d); }
+          return;
+        }
+        let label = chunk.slice(0, first);
+        if (!label.replace(/[\s:\-–—\/]/g, "") && pending.length) {
+          label = pending.join(" ");
+          desc.splice(desc.length - pending.length, pending.length);
+        }
+        // "Fax 12977" après un numéro : on garde le libellé tel quel
+        chunk.match(/\b1\d{4}\b/g).forEach(n => add(n, label, chunk));
+        pending = [];
+      });
+      String(c.poste || "").split(/\s*\/\s*/).forEach(tok => {
+        if (/pas de dect/i.test(tok)) { noDect = true; return; }
+        const nums = tok.match(/\b1\d{4}\b/g);
+        if (!nums) return;
+        const lab = tok.replace(/\b1\d{4}\b|&|\(.*?\)/g, "").replace(/\bDECT\b/gi, "").trim();
+        nums.forEach(n => add(n, lab || (out.length || /DECT/i.test(tok) ? "" : "Poste"), tok));
+      });
+      return { nums: out, desc: desc.join(" · "), noDect };
+    }
+
     function renderContactRow(c) {
       const isFav = favIds.includes(c.id);
       const telClean = String(c.phone || "").replace(/[^0-9+]/g, "");
       const emailList = String(c.email || "").replace(/\[at\]/g, "@").split(/[\/,;]+/).map(s => s.trim()).filter(Boolean);
+      const parsed = parseNumbers(c);
+      // Le numéro direct principal (01 58 41 XX YY) correspond-il à un poste ? -> tuile principale, pas de bouton en double
+      const mainMatch = /^0158411?(\d{4})$/.test(telClean) ? "1" + telClean.slice(-4) : null;
+      const hasMainTile = !!(mainMatch && parsed.nums.some(n => n.num === mainMatch));
+      const rank = n => n.fax ? 3 : n.dect ? 0 : (hasMainTile && n.num === mainMatch) ? 1 : 2;
+      const ordered = parsed.nums.map((n, i) => ({ n, i })).sort((x, y) => rank(x.n) - rank(y.n) || x.i - y.i).map(x => x.n);
+      const tiles = ordered.map(n => {
+        const conv = convertPosteToDirect(n.num);
+        const isMain = hasMainTile && n.num === mainMatch;
+        const cls = ["num-tile", n.dect ? "dect" : "", n.fax ? "fax" : "", isMain && !n.dect ? "main" : ""].join(" ");
+        let label = n.label || (isMain ? "Ligne principale" : (n.dect ? "" : "Poste"));
+        if (n.fax && /^fax$/i.test(label)) label = "";
+        const inner = `
+          ${label ? `<span class="num-label">${escapeHtml(label)}</span>` : ""}
+          <span class="num-value">${n.dect ? `<span class="num-tag">DECT</span>` : ""}${n.fax ? `<span class="num-tag" style="background:var(--ink-muted)">FAX</span>` : ""}${n.num}<span class="ico">${n.fax ? "📋" : "☎"}</span></span>`;
+        return n.fax
+          ? `<button type="button" class="${cls}" onclick="copyPoste('${n.num}')" title="Fax — copier">${inner}</button>`
+          : `<a class="${cls}" href="tel:${conv.telHref}" title="Appeler ${conv.formatted}">${inner}</a>`;
+      }).join("");
       return `
         <div class="contact-row">
           <div class="contact-left">
@@ -1557,27 +1724,27 @@
                 <span>${escapeHtml(c.name)}</span>
                 ${c.building ? `<span class="bldg-tag">${escapeHtml(c.building)}</span>` : ""}
               </div>
-              <div class="contact-role">${escapeHtml(c.role || "")}</div>
+              ${parsed.desc ? `<div class="contact-role">${escapeHtml(parsed.desc)}</div>` : ""}
+              ${parsed.noDect ? `<span class="no-dect">PAS DE DECT</span>` : ""}
+              ${tiles ? `<div class="num-grid">${tiles}</div>` : ""}
+              ${c.phone && !hasMainTile ? `<div style="margin-top:6px;"><a href="tel:${telClean}" class="call-btn">☎ ${escapeHtml(c.phone)}</a></div>` : ""}
               ${emailList.length ? `
-                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
                   ${emailList.map(em => `
-                    <button type="button" class="poste-badge" style="font-size:11px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" onclick="copyPoste('${escapeHtml(em)}')" title="Cliquer pour copier l'email">
-                      ✉ <span style="user-select:all;">${escapeHtml(em)}</span> 📋
+                    <button type="button" class="poste-badge" style="font-size:11px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;" onclick="copyPoste('${escapeHtml(em)}')" title="Cliquer pour copier l'email">
+                      ✉ <span style="user-select:all;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(em)}</span> 📋
                     </button>
                   `).join("")}
                 </div>
               ` : ""}
             </div>
           </div>
-          <div class="contact-actions">
-            ${c.poste ? `<button class="poste-badge" onclick="copyPoste('${escapeHtml(c.poste)}')" title="Copier le poste">${escapeHtml(c.poste)}</button>` : ""}
-            ${c.phone ? `<a href="tel:${telClean}" class="call-btn">☎ ${escapeHtml(c.phone)}</a>` : ""}
-          </div>
         </div>
       `;
     }
 
     function renderDirectory() {
+      rebuildDectSet();
       renderSmartDialer();
       const q = searchQuery.toLowerCase().trim();
       const clearBtn = document.getElementById("clearBtn");
