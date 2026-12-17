@@ -114,7 +114,7 @@
     <footer id="foot"></footer>
   </div>
 
-  <script src="data/embedded_data.js?v=2026-12-02.1"></script>
+  <script src="data/embedded_data.js?v=2026-12-17.3"></script>
   <script>
     const D = window.CAS_DATA || { cases: [] };
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -133,7 +133,7 @@
       }));
       const list = Object.values(people).sort((a, b) => b.own.size - a.own.size || b.msgs - a.msgs);
       const corrected = cases.filter(c => c.corrected).length;
-      const head = cases.map(c => `<th title="${esc(c.title)}">#${String(c.num).padStart(2, '0')}</th>`).join('');
+      const head = cases.map(c => `<th title="${esc(c.title)}">${c.numbered === false ? esc(c.title.split(' ').pop().slice(0, 4)) : '#' + String(c.num).padStart(2, '0')}</th>`).join('');
       const rows = list.map(p => `<tr><td><b>${esc(p.name)}</b></td>${cases.map(c =>
         p.own.has(c.id) ? '<td><span class="dot">✓</span></td>' :
         p.cases.has(c.id) ? '<td><span class="dot r" title="Reformulation">↺</span></td>' : '<td class="none">·</td>').join('')
@@ -162,7 +162,7 @@
         const corrs = c.thread.filter(t => t.kind === 'correction');
         return `<article class="case" id="${c.id}">
           <div class="case-head">
-            <span class="tag t-xray">CAS N°${String(c.num).padStart(3, '0')}</span>
+            <span class="tag t-xray">${c.numbered === false ? 'CAS · SANS N°' : 'CAS N°' + String(c.num).padStart(3, '0')}</span>
             <span class="tag ${c.corrected ? 't-ok' : 't-wait'}">${c.corrected ? 'CORRIGÉ' : 'CORRECTION À VENIR'}</span>
             <span class="date">${fmtDate(c.date)} · ${c.time}</span>
           </div>

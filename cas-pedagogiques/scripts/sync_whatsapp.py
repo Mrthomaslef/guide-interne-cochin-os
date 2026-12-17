@@ -24,9 +24,12 @@ WA = Path.home() / "Library/Group Containers/group.net.whatsapp.WhatsApp.shared"
 GROUP_NAME = "Cas CCH"
 AUTHOR_LID = "5231488315621@lid"  # Hippolyte Monnier
 APPLE_EPOCH = 978307200
-CASE_RE = re.compile(r"Cas p[ée]dagogique n°\s*(\d+)\s*[–-]\s*(.+)", re.I)
+CASE_RE = re.compile(r"Cas p[ée]dagogique(?:\s*n°\s*(\d+))?\s*[–-]\s*(.+)", re.I)
 # Ne jamais publier un message contenant un identifiant patient (IPP / NIP).
 IPP_RE = re.compile(r"\b8\d{8,9}\b|\bIPP\b", re.I)
+# Ligne « NOM Prénom » seule (identité patient collée dans l'énoncé) : supprimée.
+PATIENT_LINE_RE = re.compile(r"^\s*[A-ZÀ-Ý][A-ZÀ-Ý'’-]{1,}(?:\s+[A-ZÀ-Ý][A-ZÀ-Ý'’-]{1,})*\s+[A-ZÀ-Ý][a-zà-ÿ'’-]+(?:[\s-][A-ZÀ-Ý][a-zà-ÿ'’-]+)?\s*$")
+BULLET_RE = re.compile(r"^\s*[•·*\-]\s+")
 
 # Prénoms affichés (pas de nom de famille sur une page publique).
 NAMES = {
@@ -49,7 +52,11 @@ ROLES = {"Hippolyte": "chef", "Yazid": "chef", "Macil": "chef", "Stefano": "chef
          "Fadila": "chef", "Amandine": "chef", "Marie-Pauline": "chef", "Sisi": "chef"}
 
 # Messages de « vanne » non pédagogiques, exclus de l'archive (Z_PK WhatsApp).
-EXCLUDE = {12843, 12844, 12845}
+EXCLUDE = {12843, 12844, 12845} | set(range(13641, 13653)) | set(range(14058, 14103))
+# Réponses postées après un nouvel énoncé mais qui concernent un cas précédent (Z_PK -> n° du cas).
+FORCE_CASE = {13419: 8, 13420: 8, 13421: 8, 13422: 8}
+# Une vidéo d'Hippolyte postée jusqu'à 3 min AVANT un énoncé appartient à ce nouvel énoncé.
+VIDEO_LEAD_S = 180
 # Messages d'interne explicitement marqués comme reformulation (pas une réponse originale).
 REFORMULATION = {12842}
 # Messages d'Hippolyte qui relancent sans être une question (« Décris pour les autres »).
@@ -102,16 +109,28 @@ def main():
         text = text or ""
         m = CASE_RE.search(text) if jid == AUTHOR_LID else None
         if m:
-            num = int(m.group(1))
+            num = int(m.group(1)) if m.group(1) else (cases[-1]["num"] + 1 if cases else 1)
             title = m.group(2).splitlines()[0].strip()
             body = text.split("\n", 1)[1] if "\n" in text else ""
             body = body.replace("Correction à venir !", "").strip()
-            questions = [l.strip("•· ").strip() for l in body.splitlines() if l.strip().startswith("•")]
-            context = "\n".join(l for l in body.splitlines() if l.strip() and not l.strip().startswith("•")).strip()
+            lines = [l for l in body.splitlines() if not PATIENT_LINE_RE.match(l) and not IPP_RE.search(l)]
+            questions = [BULLET_RE.sub("", l).strip() for l in lines if BULLET_RE.match(l)]
+            context = "\n".join(l for l in lines if l.strip() and not BULLET_RE.match(l)
+                                and not l.strip().startswith("❓")).strip()
             date = datetime.fromtimestamp(ts + APPLE_EPOCH, tz=timezone.utc).astimezone()
-            cur = {"id": f"cas-{num:03d}", "num": num, "title": title, "date": date.strftime("%Y-%m-%d"),
-                   "time": date.strftime("%H:%M"), "context": context, "questions": questions,
-                   "videos": [], "thread": []}
+            new = {"id": f"cas-{num:03d}", "num": num, "numbered": bool(m.group(1)), "title": title,
+                   "date": date.strftime("%Y-%m-%d"), "time": date.strftime("%H:%M"), "context": context,
+                   "questions": questions, "videos": [], "thread": []}
+            # Vidéo postée juste avant l'énoncé : la rattacher au nouveau cas.
+            if cur is not None:
+                for v in [v for v in cur.get("_v", []) if ts - v[0] <= VIDEO_LEAD_S]:
+                    cur["_v"].remove(v); cur["videos"].remove(v[1])
+                    dst_name = f"{new['id']}-{len(new['videos']) + 1}.mp4"
+                    src_file = ROOT / v[1]
+                    if src_file.exists():
+                        src_file.rename(ROOT / "media" / dst_name)
+                    new["videos"].append(f"media/{dst_name}")
+            cur = new
             cases.append(cur)
             continue
         if cur is None or pk in EXCLUDE:
@@ -122,18 +141,21 @@ def main():
             if src.exists():
                 encode_video(src, ROOT / "media" / dst_name)
                 cur["videos"].append(f"media/{dst_name}")
+                cur.setdefault("_v", []).append((ts, f"media/{dst_name}"))
             continue
         if mtype != 0 or not text.strip() or IPP_RE.search(text):
             continue
+        target = next((c for c in cases if c["num"] == FORCE_CASE[pk]), cur) if pk in FORCE_CASE else cur
         who = "Thomas" if jid == "ME" else name_of(jid, contacts)
         is_author = jid == AUTHOR_LID
         kind = ("relance" if text.strip().endswith("?") or pk in RELANCE else "correction") if is_author else (
             "reformulation" if pk in REFORMULATION else "reponse")
         t = datetime.fromtimestamp(ts + APPLE_EPOCH, tz=timezone.utc).astimezone().strftime("%H:%M")
-        cur["thread"].append({"who": who, "role": ROLES.get(who, "interne"), "kind": kind, "time": t,
+        target["thread"].append({"who": who, "role": ROLES.get(who, "interne"), "kind": kind, "time": t,
                               "text": clean(text, contacts)})
 
     for c in cases:
+        c.pop("_v", None)
         c["participants"] = sorted({t["who"] for t in c["thread"] if t["kind"] in ("reponse", "reformulation")})
         c["corrected"] = any(t["kind"] == "correction" for t in c["thread"])
 
