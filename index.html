@@ -799,7 +799,7 @@
         </a>
 
         <!-- 03 : BIBLIO DU VENDREDI (SÉLECTION PR FEYDY) -->
-        <a href="./biblio-feydy/index.html?v=2026-12-17.1" class="app-key key-feydy span-2">
+        <a href="./biblio-feydy/index.html?v=2026-12-17.2" class="app-key key-feydy span-2">
           <div class="key-top">
             <span class="key-index">03 // BIBLIO DU VENDREDI</span>
             <span class="key-arrow">→</span>
@@ -890,7 +890,7 @@
   <script>
     // Auto-update: home-screen web apps (iOS) keep old pages for a long time.
     // On open and when the app comes back to the foreground, compare with version.json and reload if newer.
-    const APP_VERSION = "2026-12-17.1";
+    const APP_VERSION = "2026-12-17.2";
     function checkForNewVersion() {
       return fetch(`version.json?ts=${Date.now()}`, { cache: "no-store" })
         .then(r => (r.ok ? r.json() : null))
@@ -971,7 +971,7 @@
       } else if (e.key === "2") {
         window.location.href = "./annuaire/index.html";
       } else if (e.key === "3") {
-        window.location.href = "./biblio-feydy/index.html?v=2026-12-17.1";
+        window.location.href = "./biblio-feydy/index.html?v=2026-12-17.2";
       } else if (e.key === "4") {
         window.location.href = "https://quizcotten.fr/#/semestre";
       } else if (e.key === "5") {

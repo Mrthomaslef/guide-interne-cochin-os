@@ -86,11 +86,9 @@
     <footer id="foot"></footer>
   </div>
 
-  <script src="data/embedded_data.js?v=2026-12-17.1"></script>
+  <script src="data/embedded_data.js?v=2026-12-17.2"></script>
   <script>
     const D = window.BIBLIO_DATA || { articles: [], themes: [] };
-    const LINK = { token: 'u0zP2VjMz-WpTM_4', item: '0296da69-50d8-4c41-8c0f-3591176202da' };
-    const pdfUrl = f => `https://dispose.aphp.fr/fss/public/link/public/stream/read/${encodeURIComponent(f)}?linkToken=${LINK.token}&itemName=${LINK.item}`;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const themeLabel = Object.fromEntries(D.themes.map(t => [t.id, t.label]));
@@ -121,7 +119,7 @@
           <p class="res">${esc(a.resume)}</p>
           <p class="msg"><b>À RETENIR</b>${esc(a.message)}</p>
           <div class="acts">
-            <a class="btn pdf" href="${pdfUrl(a.file)}" target="_blank" rel="noopener">PDF ↓</a>
+            <a class="btn pdf" href="${esc(a.pdf)}" target="_blank" rel="noopener">PDF ↓</a>
             <a class="btn" href="https://doi.org/${esc(a.doi)}" target="_blank" rel="noopener">DOI ↗</a>
           </div>
         </article>`).join('') : '<p class="empty">Aucun article.</p>';
