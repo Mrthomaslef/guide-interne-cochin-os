@@ -1,0 +1,10 @@
+{
+  "name": "Biblio du vendredi — Sélection Pr Feydy",
+  "short_name": "Biblio Feydy",
+  "description": "Sélection d'articles 2026 du Pr Feydy pour la biblio du vendredi des internes de Radio B Cochin : résumés et PDF.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F2EFE9",
+  "theme_color": "#F2EFE9",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

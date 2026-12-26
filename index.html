@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2EFE9" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cochin OS" />
+  <title>COCHIN·OS — Internes Radio B</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=5" />
+  <link rel="apple-touch-icon" href="assets/icon.svg?v=5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Mode "Papier Radio / Bone-OS" (Tactile Instrument Panel) */
+      --bg: #F2EFE9;
+      --bg-card: #FAF8F4;
+      --bg-well: #E5E0D5;
+      --ink: #11151C;
+      --ink-soft: #4A5260;
+      --ink-muted: #7B8391;
+      --line: #CFC9BC;
+      --line-heavy: #11151C;
+      --vermilion: #FF4D2D;
+      --vermilion-soft: rgba(255, 77, 45, 0.12);
+      --xray: #0284C7;
+      --xray-soft: rgba(2, 132, 199, 0.11);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --emerald: #0D9488;
+      --emerald-soft: rgba(13, 148, 136, 0.12);
+      --violet: #7C3AED;
+      --violet-soft: rgba(124, 58, 237, 0.11);
+      --key-shadow: 0 4px 0 #C5BEB0;
+      --key-shadow-active: 0 1px 0 #C5BEB0;
+      --radius: 16px;
+    }
+
+    html.negatoscope {
+      /* Mode "Négatoscope X-Ray" (Backlit Dark Console) */
+      --bg: #070B10;
+      --bg-card: #0F161F;
+      --bg-well: #16202C;
+      --ink: #EEF5FC;
+      --ink-soft: #93A8BF;
+      --ink-muted: #586E85;
+      --line: #1E2C3B;
+      --line-heavy: #38BDF8;
+      --vermilion: #FF5B38;
+      --vermilion-soft: rgba(255, 91, 56, 0.16);
+      --xray: #38BDF8;
+      --xray-soft: rgba(56, 189, 248, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --emerald: #2DD4BF;
+      --emerald-soft: rgba(45, 212, 191, 0.14);
+      --violet: #A78BFA;
+      --violet-soft: rgba(167, 139, 250, 0.15);
+      --key-shadow: 0 4px 0 #030508;
+      --key-shadow-active: 0 1px 0 #030508;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a, button, input {
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    /* Pull-to-Refresh circular arrow indicator (no text) */
+    .ptr-indicator {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      margin-left: -18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--vermilion);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 250;
+      transform: translateY(-20px);
+      transition: opacity 0.15s ease, transform 0.18s ease;
+    }
+    html.negatoscope .ptr-indicator {
+      color: var(--xray);
+    }
+    .ptr-indicator svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+    .ptr-indicator.spinning svg {
+      animation: ptrSpin 0.7s linear infinite;
+    }
+    @keyframes ptrSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Radiographic calibration grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(var(--line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.6;
+      z-index: 0;
+    }
+
+    .console-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      gap: 14px;
+    }
+
+    /* 1. TOP INSTRUMENT STATUS BAR */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
+    }
+    html.negatoscope .status-bar {
+      border-bottom-color: var(--line);
+    }
+
+    .os-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .os-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .os-mark img, .os-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .os-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .os-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+    }
+
+    .os-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-well);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--line);
+    }
+    .mode-switch:active {
+      transform: translateY(1px);
+    }
+
+    /* Stylized Semester Capsule (2 Nov -> 2 Mai) */
+    .semester-capsule {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .sem-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sem-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--xray);
+    }
+
+    .sem-timeline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .sem-date {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--bg-well);
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .sem-track {
+      position: relative;
+      flex: 1;
+      height: 6px;
+      background: var(--bg-well);
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 48px;
+    }
+
+    .sem-fill {
+      height: 100%;
+      width: 2%;
+      background: linear-gradient(90deg, var(--xray), var(--vermilion));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .sem-progress-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--vermilion);
+      background: var(--vermilion-soft);
+      padding: 3px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    /* Top Daily Quiz Banner ("Je fais mes quiz journaliers") */
+    .daily-quiz-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 13px 16px;
+      background: var(--ink);
+      color: var(--bg-card);
+      border: 2px solid var(--ink);
+      border-radius: 13px;
+      text-decoration: none;
+      box-shadow: 0 4px 0 var(--vermilion);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    html.negatoscope .daily-quiz-banner {
+      background: linear-gradient(135deg, #132232 0%, #0D1824 100%);
+      color: var(--ink);
+      border-color: var(--xray);
+      box-shadow: 0 4px 0 var(--xray);
+    }
+    .daily-quiz-banner:hover {
+      transform: translateY(-1px);
+    }
+    .daily-quiz-banner:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--vermilion);
+    }
+
+    .daily-quiz-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .daily-quiz-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--vermilion);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .daily-quiz-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .daily-quiz-cta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--vermilion);
+      background: rgba(255, 77, 45, 0.16);
+      padding: 5px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    html.negatoscope .daily-quiz-cta {
+      color: var(--xray);
+      background: var(--xray-soft);
+    }
+
+    /* Live Guard / Quick Dial Bar */
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .garde-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      box-shadow: 0 0 0 3px var(--vermilion-soft);
+      flex-shrink: 0;
+    }
+
+    .quick-dial-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      max-width: 280px;
+      min-width: 190px;
+      margin-left: auto;
+    }
+
+    .quick-dial-input {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      outline: none;
+    }
+    .quick-dial-input:focus {
+      border-color: var(--vermilion);
+    }
+
+    .quick-dial-btn {
+      border: none;
+      background: var(--ink);
+      color: var(--bg-card);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 2. CORE TACTILE KEYPAD (THE APPS) */
+    .launchpad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .app-key {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: var(--key-shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+      min-height: 92px;
+      overflow: hidden;
+    }
+
+    html.negatoscope .app-key {
+      border-color: #26384B;
+    }
+    html.negatoscope .app-key:hover {
+      border-color: var(--xray);
+    }
+
+    .app-key:hover {
+      transform: translateY(-1px);
+    }
+
+    .app-key:active {
+      transform: translateY(3px);
+      box-shadow: var(--key-shadow-active);
+    }
+
+    /* Span full width for primary keys on mobile, or 2-col layout */
+    .app-key.span-2 {
+      grid-column: span 2;
+    }
+
+    .key-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .key-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .key-arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .app-key:hover .key-arrow {
+      transform: translate(2px, -2px);
+      color: var(--ink);
+    }
+
+    .key-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 12px 0 0;
+    }
+
+    /* Color accents per key */
+    .key-planning .key-index {
+      background: var(--xray-soft);
+      color: var(--xray);
+    }
+    .key-annuaire {
+      border-color: var(--vermilion);
+    }
+    html.negatoscope .key-annuaire {
+      border-color: var(--vermilion);
+    }
+    .key-annuaire .key-index {
+      background: var(--vermilion);
+      color: #fff;
+    }
+    .key-feydy {
+      border-color: var(--amber);
+    }
+    .key-feydy .key-index {
+      background: var(--amber);
+      color: #fff;
+    }
+    .key-biblio .key-index {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .key-quiz1 .key-index {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .key-quiz2 .key-index {
+      background: var(--violet-soft);
+      color: var(--violet);
+    }
+    .key-infiltrations {
+      border-color: var(--xray);
+    }
+    html.negatoscope .key-infiltrations {
+      border-color: var(--xray);
+    }
+    .key-infiltrations .key-index {
+      background: var(--xray);
+      color: #fff;
+    }
+    html.negatoscope .key-infiltrations .key-index {
+      background: var(--xray);
+      color: #061018;
+    }
+    .key-archives {
+      border-color: var(--emerald);
+    }
+    html.negatoscope .key-archives {
+      border-color: var(--emerald);
+    }
+    .key-archives .key-index {
+      background: var(--emerald);
+      color: #fff;
+    }
+    html.negatoscope .key-archives .key-index {
+      background: var(--emerald);
+      color: #041311;
+    }
+    .key-anticoag {
+      border-color: var(--vermilion);
+    }
+    html.negatoscope .key-anticoag {
+      border-color: var(--vermilion);
+    }
+    .key-anticoag .key-index {
+      background: var(--vermilion);
+      color: #fff;
+    }
+    .key-anatomie {
+      border-color: var(--violet);
+    }
+    html.negatoscope .key-anatomie {
+      border-color: var(--violet);
+    }
+    .key-anatomie .key-index {
+      background: var(--violet);
+      color: #fff;
+    }
+    html.negatoscope .key-anatomie .key-index {
+      background: var(--violet);
+      color: #0F0720;
+    }
+    .key-tcg {
+      border-color: var(--amber);
+    }
+    .key-tcg .key-index {
+      background: var(--amber);
+      color: #fff;
+    }
+    html.negatoscope .key-tcg .key-index {
+      color: #1A1003;
+    }
+    .key-cas {
+      border-color: var(--xray);
+    }
+    .key-cas .key-index {
+      background: var(--xray);
+      color: #fff;
+    }
+    html.negatoscope .key-cas .key-index {
+      color: #061018;
+    }
+    .key-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .launchpad {
+        grid-template-columns: 1fr;
+      }
+      .app-key.span-2 {
+        grid-column: span 1;
+      }
+      .quick-dial-form {
+        max-width: 100%;
+        width: 100%;
+      }
+      .daily-quiz-banner {
+        padding: 12px 13px;
+      }
+      .daily-quiz-text {
+        font-size: 14.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ptr-indicator" id="ptrIndicator" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <polyline points="21 3 21 9 15 9" />
+    </svg>
+  </div>
+  <div class="console-wrap">
+    <div>
+      <!-- Top Instrument Header -->
+      <header class="status-bar">
+        <div class="os-brand">
+          <div class="os-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11161D"/>
+      <stop offset="100%" stop-color="#070A0E"/>
+    </linearGradient>
+    <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF8F4"/>
+      <stop offset="100%" stop-color="#DDD6C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="98" fill="none" stroke="#38BDF8" stroke-width="4" stroke-opacity="0.35"/>
+  <!-- Crosshair markers (Négatoscope style) -->
+  <path d="M56 76 H88 M72 60 V92" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+  <path d="M424 76 H456 M440 60 V92" stroke="#FF4D2D" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+  <!-- Stylized Bone (Haut) -->
+  <g transform="translate(256, 138) rotate(-18) scale(0.9)">
+    <path d="M-95 -36 C-125 -68 -172 -42 -158 0 C-172 42 -125 68 -95 36 L95 36 C125 68 172 42 158 0 C172 -42 125 -68 95 -36 Z" fill="url(#bone)"/>
+    <line x1="-65" y1="0" x2="65" y2="0" stroke="#0B0F14" stroke-width="10" stroke-linecap="round" opacity="0.32"/>
+  </g>
+  <!-- COCHIN OS — Très gros et ultra-lisible -->
+  <text x="256" y="302" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Space Grotesk', 'Segoe UI', sans-serif" font-weight="900" font-size="92" fill="#FAF8F5" letter-spacing="2">COCHIN</text>
+  <rect x="64" y="330" width="384" height="132" rx="34" fill="#FF4D2D"/>
+  <text x="256" y="426" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Space Grotesk', 'Segoe UI', sans-serif" font-weight="900" font-size="108" fill="#FFFFFF" letter-spacing="4">OS</text>
+</svg></div>
+          <div class="os-title-group">
+            <div class="os-title">COCHIN·OS</div>
+            <div class="os-sub">RADIOLOGIE B // OSTÉO &amp; RI</div>
+          </div>
+        </div>
+        <div class="status-right">
+          <div class="clock-pill" id="liveClock">--:--</div>
+          <button class="mode-switch" id="themeToggleBtn" onclick="toggleTheme()" title="Basculer Papier Radio / Négatoscope (Touche N)">
+            <span>◐</span>
+            <span id="themeLabel">NÉGATOSCOPE</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Stylized Current Semester Capsule : 2 Nov -> 2 Mai -->
+      <div class="semester-capsule">
+        <span class="sem-tag">
+          <span class="sem-dot"></span>
+          <span>SEMESTRE D'HIVER</span>
+        </span>
+        <div class="sem-timeline">
+          <span class="sem-date">2 NOV</span>
+          <div class="sem-track" title="Progression du semestre (2 nov – 2 mai)">
+            <div class="sem-fill" id="semFill"></div>
+          </div>
+          <span class="sem-date">2 MAI</span>
+        </div>
+        <span class="sem-progress-pill" id="semBadge">S1 / 26</span>
+      </div>
+
+      <!-- Top Banner : parcours du semestre Cochin–HEGP (Quiz Cochin) -->
+      <a href="https://quizcotten.fr/#/semestre" class="daily-quiz-banner">
+        <div class="daily-quiz-left">
+          <span class="daily-quiz-badge">PARCOURS SEMESTRE</span>
+          <span class="daily-quiz-text">Je révise le chapitre de la semaine</span>
+        </div>
+        <span class="daily-quiz-cta">GO ↗</span>
+      </a>
+
+      <!-- Live Guard + Instant Poste Dialer Strip -->
+      <div class="telemetry-strip" style="margin-top:10px;">
+        <a href="https://mrthomaslef.github.io/agenda-internes/" class="garde-indicator" id="liveGardeStatus">
+          <span class="pulse-dot"></span>
+          <span id="gardeText">SEMAINE EN COURS • PLANNING RADIO B</span>
+        </a>
+        <form class="quick-dial-form" onsubmit="handleQuickDial(event)">
+          <input
+            type="search"
+            id="quickDialInput"
+            class="quick-dial-input"
+            placeholder="Poste (12483) ou nom..."
+            autocomplete="off"
+          />
+          <button type="submit" class="quick-dial-btn">ANNUAIRE →</button>
+        </form>
+      </div>
+
+      <!-- Main Tactile App Keys -->
+      <main class="launchpad" style="margin-top:12px;">
+        <!-- 01 : PLANNING INTERNES -->
+        <a href="https://mrthomaslef.github.io/agenda-internes/" class="app-key key-planning">
+          <div class="key-top">
+            <span class="key-index">01</span>
+            <span class="key-arrow">↗</span>
+          </div>
+          <h2 class="key-title">Planning Internes</h2>
+        </a>
+
+        <!-- 02 : ANNUAIRE COCHIN -->
+        <a href="./annuaire/index.html" class="app-key key-annuaire">
+          <div class="key-top">
+            <span class="key-index">02</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Annuaire Cochin</h2>
+        </a>
+
+        <!-- 03 : BIBLIO DU VENDREDI (SÉLECTION PR FEYDY) -->
+        <a href="./biblio-feydy/index.html?v=2026-12-17.2" class="app-key key-feydy span-2">
+          <div class="key-top">
+            <span class="key-index">03 // BIBLIO DU VENDREDI</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Sélection Pr Feydy</h2>
+          <div class="key-sub">34 ARTICLES 2026 · RÉSUMÉS · PDF</div>
+        </a>
+
+        <!-- 04 : QUIZ COURS -->
+        <a href="https://quizcotten.fr/#/semestre" class="app-key key-quiz2">
+          <div class="key-top">
+            <span class="key-index">04</span>
+            <span class="key-arrow">↗</span>
+          </div>
+          <h2 class="key-title">Quiz Cours</h2>
+        </a>
+
+        <!-- 05 : GUIDE INFILTRATIONS -->
+        <a href="./infiltrations/index.html?v=2026-11-04.6" class="app-key key-infiltrations">
+          <div class="key-top">
+            <span class="key-index">05</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Guide Infiltrations</h2>
+        </a>
+
+        <!-- 06 : GESTION ANTICOAGULANTS & AAP -->
+        <a href="./anticoagulants/index.html?v=2026-11-05.6" class="app-key key-anticoag">
+          <div class="key-top">
+            <span class="key-index">06 // PROTOCOLE RI</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Anticoagulants &amp; AAP</h2>
+          <div class="key-sub">ARRÊT · ADAPTATION · REPRISE (RFE 2026)</div>
+        </a>
+
+        <!-- 07 : ARCHIVES DES INTERNES (CAS · COURS · BIBLIO) -->
+        <a href="./archives/index.html" class="app-key key-archives">
+          <div class="key-top">
+            <span class="key-index">07 // ARCHIVES PDF</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Archives des Internes</h2>
+          <div class="key-sub">BONE CLUB · CAS DU MARDI · BIBLIO · COURS</div>
+        </a>
+
+        <!-- 08 : BIBLIO OSTÉO -->
+        <a href="https://mrthomaslef.github.io/biblioosteo/" class="app-key key-biblio">
+          <div class="key-top">
+            <span class="key-index">08</span>
+            <span class="key-arrow">↗</span>
+          </div>
+          <h2 class="key-title">BiblioOstéo Cochin</h2>
+        </a>
+
+        <!-- 09 : QUIZ ANATOMIE (IMAIOS MSK) -->
+        <a href="https://mrthomaslef.github.io/anatomie-quiz/" class="app-key key-anatomie">
+          <div class="key-top">
+            <span class="key-index">09 // E-ANATOMY</span>
+            <span class="key-arrow">↗</span>
+          </div>
+          <h2 class="key-title">Quiz Anatomie</h2>
+          <div class="key-sub">MEMBRE SUP · MEMBRE INF · RACHIS · IMAIOS</div>
+        </a>
+
+        <!-- 10 : MSK TCG (CARTES D'IMAGERIE) -->
+        <a href="https://mrthomaslef.github.io/msk-tcg/" class="app-key key-tcg span-2">
+          <div class="key-top">
+            <span class="key-index">10 // CARTES</span>
+            <span class="key-arrow">↗</span>
+          </div>
+          <h2 class="key-title">MSK TCG</h2>
+          <div class="key-sub">428 CARTES D'IMAGERIE · BOOSTERS · CLASSEUR</div>
+        </a>
+        <!-- 11 : CAS PÉDAGOGIQUES (QUIZ WHATSAPP D'HIPPOLYTE) -->
+        <a href="./cas-pedagogiques/index.html?v=2026-12-17.3" class="app-key key-cas span-2">
+          <div class="key-top">
+            <span class="key-index">11 // CAS PÉDAGOGIQUES</span>
+            <span class="key-arrow">→</span>
+          </div>
+          <h2 class="key-title">Les cas d'Hippolyte</h2>
+          <div class="key-sub">QUIZ IRM · RÉPONSES · CORRECTIONS · PARTICIPATION</div>
+        </a>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Auto-update: home-screen web apps (iOS) keep old pages for a long time.
+    // On open and when the app comes back to the foreground, compare with version.json and reload if newer.
+    const APP_VERSION = "2026-12-17.3";
+    function checkForNewVersion() {
+      return fetch(`version.json?ts=${Date.now()}`, { cache: "no-store" })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          if (!j || !j.version || j.version === APP_VERSION) return;
+          const u = new URL(location.href);
+          if (u.searchParams.get("v") === j.version) return; // avoid reload loops
+          u.searchParams.set("v", j.version);
+          location.replace(u.toString());
+        })
+        .catch(() => {});
+    }
+    checkForNewVersion();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForNewVersion();
+    });
+    const THEME_STORAGE_KEY = "cochin_os_theme_v1";
+
+    function applyTheme(mode) {
+      const isDark = mode === "negatoscope";
+      document.documentElement.classList.toggle("negatoscope", isDark);
+      const label = document.getElementById("themeLabel");
+      if (label) label.textContent = isDark ? "PAPIER RADIO" : "NÉGATOSCOPE";
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", isDark ? "#070B10" : "#F2EFE9");
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("negatoscope");
+      const next = isDark ? "papier" : "negatoscope";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const d = now.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "short" }).toUpperCase();
+      const t = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const el = document.getElementById("liveClock");
+      if (el) el.textContent = `${d} ${t}`;
+
+      // Semester gauge (2 Nov 2026 -> 2 Mai 2027)
+      const start = new Date("2026-11-02T00:00:00");
+      const end = new Date("2027-05-02T23:59:59");
+      const totalMs = end - start;
+      const elapsedMs = Math.max(0, Math.min(totalMs, now - start));
+      const pct = Math.max(2, Math.min(100, Math.round((elapsedMs / totalMs) * 100)));
+      const weekNum = Math.max(1, Math.min(26, Math.floor(elapsedMs / (7 * 86400000)) + 1));
+      const fillEl = document.getElementById("semFill");
+      const badgeEl = document.getElementById("semBadge");
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (badgeEl) badgeEl.textContent = `SEM. ${weekNum}/26`;
+    }
+
+    function handleQuickDial(e) {
+      e.preventDefault();
+      const q = document.getElementById("quickDialInput").value.trim();
+      if (!q) {
+        window.location.href = "./annuaire/index.html";
+        return;
+      }
+      window.location.href = `./annuaire/index.html?q=${encodeURIComponent(q)}`;
+    }
+
+    // Keyboard shortcuts for desktop console speed
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        if (e.key === "Escape") document.activeElement.blur();
+        return;
+      }
+      if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("quickDialInput").focus();
+      } else if (e.key.toLowerCase() === "n") {
+        toggleTheme();
+      } else if (e.key === "1") {
+        window.location.href = "https://mrthomaslef.github.io/agenda-internes/";
+      } else if (e.key === "2") {
+        window.location.href = "./annuaire/index.html";
+      } else if (e.key === "3") {
+        window.location.href = "./biblio-feydy/index.html?v=2026-12-17.2";
+      } else if (e.key === "4") {
+        window.location.href = "https://quizcotten.fr/#/semestre";
+      } else if (e.key === "5") {
+        window.location.href = "./infiltrations/index.html?v=2026-11-04.6";
+      } else if (e.key === "6") {
+        window.location.href = "./anticoagulants/index.html?v=2026-11-05.6";
+      } else if (e.key === "7") {
+        window.location.href = "./archives/index.html";
+      } else if (e.key === "8") {
+        window.location.href = "https://mrthomaslef.github.io/biblioosteo/";
+      } else if (e.key === "9") {
+        window.location.href = "https://mrthomaslef.github.io/anatomie-quiz/";
+      }
+    });
+
+    function refreshLiveGuard() {
+      return fetch(`https://mrthomaslef.github.io/agenda-internes/internes_data.json?ts=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data) return;
+          const now = new Date();
+          const yyyy = now.getFullYear();
+          const mm = String(now.getMonth() + 1).padStart(2, "0");
+          const dd = String(now.getDate()).padStart(2, "0");
+          const todayIso = `${yyyy}-${mm}-${dd}`;
+
+          const garde = data.interneGardes && data.interneGardes[todayIso];
+          const chefGarde = data.chefsGardes && data.chefsGardes[todayIso];
+          const parts = [];
+          if (garde && garde.prenom) {
+            parts.push(`GARDE INTERNE : ${garde.prenom.toUpperCase()}`);
+          } else if (garde && garde.nom) {
+            parts.push(`GARDE INTERNE : ${garde.nom.toUpperCase()}`);
+          }
+          if (chefGarde && chefGarde.senior) {
+            parts.push(`SENIOR : ${chefGarde.senior}`);
+          }
+          if (parts.length > 0) {
+            document.getElementById("gardeText").textContent = parts.join(" • ");
+          }
+        })
+        .catch(() => {});
+    }
+
+    function initPullToRefresh() {
+      const ptr = document.getElementById("ptrIndicator");
+      if (!ptr) return;
+      const svg = ptr.querySelector("svg");
+      const THRESHOLD = 64;
+      let startY = null;
+      let pulling = false;
+      let crossedThreshold = false;
+      let refreshing = false;
+
+      function onStart(clientY) {
+        if (refreshing || window.scrollY > 2) return;
+        startY = clientY;
+        pulling = false;
+        crossedThreshold = false;
+      }
+
+      function onMove(clientY, ev) {
+        if (startY === null || refreshing) return;
+        if (window.scrollY > 2) {
+          startY = null;
+          return;
+        }
+        const dy = clientY - startY;
+        if (dy <= 6) return;
+        pulling = true;
+        if (ev && ev.cancelable) ev.preventDefault();
+        const damped = Math.min(dy * 0.48, 92);
+        const ratio = Math.min(damped / THRESHOLD, 1);
+        ptr.style.opacity = String(Math.min(ratio * 1.15, 1));
+        ptr.style.transform = `translateY(${Math.round(damped - 18)}px)`;
+        if (svg) svg.style.transform = `rotate(${Math.round(damped * 4.2)}deg)`;
+        if (ratio >= 1 && !crossedThreshold) {
+          crossedThreshold = true;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(12); } catch (e) {}
+          }
+        } else if (ratio < 1) {
+          crossedThreshold = false;
+        }
+      }
+
+      async function onEnd() {
+        if (startY === null) return;
+        startY = null;
+        if (!pulling) return;
+        pulling = false;
+
+        if (crossedThreshold && !refreshing) {
+          refreshing = true;
+          if (svg) svg.style.transform = "";
+          ptr.classList.add("spinning");
+          ptr.style.opacity = "1";
+          ptr.style.transform = "translateY(38px)";
+          updateClock();
+          await Promise.all([
+            refreshLiveGuard(),
+            checkForNewVersion(),
+            new Promise(r => setTimeout(r, 450))
+          ]);
+          ptr.classList.remove("spinning");
+          refreshing = false;
+        }
+        ptr.style.opacity = "0";
+        ptr.style.transform = "translateY(-20px)";
+        if (svg) svg.style.transform = "";
+      }
+
+      window.addEventListener("touchstart", e => {
+        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener("touchmove", e => {
+        if (e.touches && e.touches.length === 1) onMove(e.touches[0].clientY, e);
+      }, { passive: false });
+      window.addEventListener("touchend", onEnd, { passive: true });
+      window.addEventListener("touchcancel", onEnd, { passive: true });
+
+      let mouseDown = false;
+      window.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        mouseDown = true;
+        onStart(e.clientY);
+      });
+      window.addEventListener("mousemove", e => {
+        if (!mouseDown) return;
+        onMove(e.clientY, null);
+      });
+      window.addEventListener("mouseup", () => {
+        if (!mouseDown) return;
+        mouseDown = false;
+        onEnd();
+      });
+    }
+
+    // Init
+    (function init() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved) applyTheme(saved);
+      } catch (e) {}
+
+      updateClock();
+      setInterval(updateClock, 15000);
+      refreshLiveGuard();
+      initPullToRefresh();
+    })();
+  </script>
+</body>
+</html>

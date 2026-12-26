@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2EFE9" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Infiltrations" />
+  <title>Guide d'Infiltrations — COCHIN·OS</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F2EFE9;
+      --bg-panel: #FAF8F4;
+      --bg-well: #E6E1D6;
+      --bg-elevated: #FFFFFF;
+      --ink: #11151C;
+      --ink-soft: #3D4552;
+      --ink-muted: #707987;
+      --line: #D4CEC2;
+      --accent: #FF4D2D;
+      --xray: #0284C7;
+      --xray-soft: rgba(2, 132, 199, 0.12);
+      --shadow-key: 0 2px 0 #C7C0B2;
+      --shadow-card: 0 3px 0 #D4CEC2;
+    }
+
+    html.negatoscope {
+      --bg: #070B10;
+      --bg-panel: #0F1620;
+      --bg-well: #16202E;
+      --bg-elevated: #131C28;
+      --ink: #ECF3F9;
+      --ink-soft: #B2C3D4;
+      --ink-muted: #687D94;
+      --line: #1E2C3C;
+      --accent: #FF5A36;
+      --xray: #38BDF8;
+      --xray-soft: rgba(56, 189, 248, 0.15);
+      --shadow-key: 0 2px 0 #030508;
+      --shadow-card: 0 3px 0 #05080D;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 32px);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-key);
+    }
+
+    /* STICKY REGION PILLS + SEARCH */
+    .sticky-controls {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg);
+      padding: 6px 0 8px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 12px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    html.negatoscope .search-input {
+      border-color: var(--line);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: var(--bg-well);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-panel);
+      color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-key);
+      flex-shrink: 0;
+    }
+    .cat-pill.active {
+      background: var(--ink);
+      color: var(--bg-panel);
+      border-color: var(--ink);
+    }
+    html.negatoscope .cat-pill.active {
+      background: var(--xray);
+      color: #041019;
+      border-color: var(--xray);
+    }
+
+    /* CARDS STREAM : JUST REGION TITLE + ORIGINAL IMAGE WITH THE DOT */
+    .cards-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .abord-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    html.negatoscope .abord-card {
+      border-color: var(--line);
+    }
+
+    .abord-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1.5px solid var(--line);
+      cursor: pointer;
+    }
+
+    .abord-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .abord-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .abord-region-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--xray);
+      background: var(--xray-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .abord-pdf-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .abord-pdf-pages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-top: 1.5px solid var(--line);
+    }
+
+    .abord-page-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      box-shadow: var(--shadow-key);
+    }
+    .abord-page-pill:active,
+    .abord-pdf-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* ORIGINAL BOOK IMAGE CROP (UNMODIFIED) */
+    .abord-images-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #ffffff;
+    }
+
+    .abord-crop-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      background: #ffffff;
+      cursor: zoom-in;
+      aspect-ratio: calc(0.92 / ((var(--y2) - var(--y1)) * 1.4995));
+    }
+
+    .abord-crop-viewport img {
+      width: 108.7%;
+      max-width: none;
+      margin-left: -4.35%;
+      transform: translateY(calc(-100% * var(--y1)));
+      display: block;
+      pointer-events: none;
+    }
+
+    /* FULLSCREEN ZOOM LIGHTBOX */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 11, 0.96);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 12px);
+    }
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 6px;
+      color: #ECF3F9;
+    }
+
+    .lb-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ECF3F9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #2A3C52;
+      background: #FF4D2D;
+      border-color: #FF4D2D;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lb-nav-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #2A3C52;
+      background: #16202E;
+      color: #ECF3F9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .lb-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .lb-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 6px 2px;
+      color: #ECF3F9;
+    }
+
+    .lb-page-indicator {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #B2C3D4;
+      min-width: 90px;
+      text-align: center;
+    }
+
+    .lb-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a href="https://mrthomaslef.github.io/guide-interne-cochin-os/" id="cochinBackLink" class="nav-btn">
+        ← COCHIN·OS
+      </a>
+      <button type="button" class="nav-btn" onclick="toggleTheme()">
+        ◐ <span id="themeLabel">NÉGATOSCOPE</span>
+      </button>
+    </header>
+
+    <div class="sticky-controls">
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Filtrer une région (ex: C1-C2, épaule, hanche, cheville, Lisfranc)..."
+          autocomplete="off"
+        />
+        <button type="button" id="searchClear" class="search-clear" onclick="clearSearch()">×</button>
+      </div>
+      <div class="cat-strip" id="catStrip"></div>
+    </div>
+
+    <main class="cards-stream" id="cardsStream"></main>
+  </div>
+
+  <!-- TAP TO ZOOM ORIGINAL PLANCHE -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lb-top" onclick="event.stopPropagation()">
+      <span class="lb-title" id="lbTitle"></span>
+      <button type="button" class="lb-btn" onclick="closeLightbox()">✕ Fermer</button>
+    </div>
+    <div class="lb-stage">
+      <img id="lbImage" src="" alt="" onclick="event.stopPropagation()" />
+    </div>
+    <div class="lb-bottom" id="lbBottom" onclick="event.stopPropagation()">
+      <button type="button" class="lb-nav-btn" id="lbPrevBtn" onclick="stepLightboxPage(-1)">◀ Préc.</button>
+      <span class="lb-page-indicator" id="lbPageIndicator"></span>
+      <button type="button" class="lb-nav-btn" id="lbNextBtn" onclick="stepLightboxPage(1)">Suiv. ▶</button>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [{"id": "rachis-01", "category": "rachis", "subregion": "Rachis cervical", "number": "01", "title": "Infiltration des articulaires C1-C2", "abordCrops": [{"pdfPage": 21, "image": "pages/page_021.jpg", "y1": 0.22, "y2": 0.55}], "pdfPages": [20, 21]}, {"id": "rachis-02", "category": "rachis", "subregion": "Rachis cervical", "number": "02", "title": "Infiltration des articulaires postérieures cervicales", "abordCrops": [{"pdfPage": 23, "image": "pages/page_023.jpg", "y1": 0.2, "y2": 0.45}], "pdfPages": [22, 23]}, {"id": "rachis-03", "category": "rachis", "subregion": "Rachis cervical", "number": "03", "title": "La myélographie cervicale", "abordCrops": [{"pdfPage": 25, "image": "pages/page_025.jpg", "y1": 0.68, "y2": 0.94}], "pdfPages": [24, 25, 26, 27]}, {"id": "rachis-04", "category": "rachis", "subregion": "Rachis thoraco-lombaire", "number": "04", "title": "Infiltration des articulaires postérieures thoraciques et lombaires", "abordCrops": [{"pdfPage": 29, "image": "pages/page_029.jpg", "y1": 0.11, "y2": 0.43}], "pdfPages": [28, 29, 30]}, {"id": "rachis-05", "category": "rachis", "subregion": "Rachis lombaire", "number": "05", "title": "Infiltration épidurale lombaire", "abordCrops": [{"pdfPage": 32, "image": "pages/page_032.jpg", "y1": 0.28, "y2": 0.54}, {"pdfPage": 32, "image": "pages/page_032.jpg", "y1": 0.6, "y2": 0.85}], "pdfPages": [31, 32, 33]}, {"id": "rachis-06", "category": "rachis", "subregion": "Rachis lombaire", "number": "06", "title": "Infiltration foraminale par voie médiale interlamaire", "abordCrops": [{"pdfPage": 35, "image": "pages/page_035.jpg", "y1": 0.15, "y2": 0.42}], "pdfPages": [34, 35]}, {"id": "rachis-07", "category": "rachis", "subregion": "Rachis lombaire", "number": "07", "title": "Infiltration intra-foraminale par voie oblique", "abordCrops": [{"pdfPage": 37, "image": "pages/page_037.jpg", "y1": 0.15, "y2": 0.42}], "pdfPages": [36, 37]}, {"id": "rachis-08", "category": "rachis", "subregion": "Rachis lombaire", "number": "08", "title": "Infiltration périradiculaire par voie extra-foraminale", "abordCrops": [{"pdfPage": 39, "image": "pages/page_039.jpg", "y1": 0.23, "y2": 0.47}], "pdfPages": [38, 39]}, {"id": "rachis-09", "category": "rachis", "subregion": "Sacrum & Coccyx", "number": "09", "title": "Infiltration du 1er trou sacré", "abordCrops": [{"pdfPage": 41, "image": "pages/page_041.jpg", "y1": 0.16, "y2": 0.41}], "pdfPages": [40, 41]}, {"id": "rachis-10", "category": "rachis", "subregion": "Sacrum & Coccyx", "number": "10", "title": "Infiltration du hiatus sacré", "abordCrops": [{"pdfPage": 43, "image": "pages/page_043.jpg", "y1": 0.15, "y2": 0.49}], "pdfPages": [42, 43]}, {"id": "rachis-11", "category": "rachis", "subregion": "Sacrum & Coccyx", "number": "11", "title": "Infiltration sacro-coccygienne", "abordCrops": [{"pdfPage": 45, "image": "pages/page_045.jpg", "y1": 0.15, "y2": 0.5}], "pdfPages": [44, 45]}, {"id": "rachis-12", "category": "rachis", "subregion": "Exploration intracanalaire", "number": "12", "title": "Saccoradiculographie / Myéloscanner", "abordCrops": [{"pdfPage": 48, "image": "pages/page_048.jpg", "y1": 0.2, "y2": 0.45}, {"pdfPage": 49, "image": "pages/page_049.jpg", "y1": 0.11, "y2": 0.44}], "pdfPages": [46, 47, 48, 49, 50, 51, 52, 53]}, {"id": "rachis-13", "category": "rachis", "subregion": "Gestes discaux", "number": "13", "title": "La discographie", "abordCrops": [{"pdfPage": 55, "image": "pages/page_055.jpg", "y1": 0.42, "y2": 0.67}], "pdfPages": [54, 55, 56]}, {"id": "rachis-14", "category": "rachis", "subregion": "Gestes discaux", "number": "14", "title": "Nucléolyse au Discogel", "abordCrops": [{"pdfPage": 59, "image": "pages/page_059.jpg", "y1": 0.17, "y2": 0.52}], "pdfPages": [57, 58, 59, 60, 61]}, {"id": "rachis-15", "category": "rachis", "subregion": "Gestes discaux", "number": "15", "title": "Nucléotomie percutanée laser", "abordCrops": [{"pdfPage": 64, "image": "pages/page_064.jpg", "y1": 0.44, "y2": 0.77}], "pdfPages": [62, 63, 64, 65, 66, 67]}, {"id": "rachis-16", "category": "rachis", "subregion": "Biopsies & Vertébroplastie", "number": "16", "title": "Biopsie disco-vertébrale lombaire par voie postérolatérale", "abordCrops": [{"pdfPage": 70, "image": "pages/page_070.jpg", "y1": 0.11, "y2": 0.35}], "pdfPages": [68, 69, 70, 71, 72, 73]}, {"id": "rachis-17", "category": "rachis", "subregion": "Biopsies & Vertébroplastie", "number": "17", "title": "Biopsie vertébrale lombaire par voie transpédiculaire", "abordCrops": [{"pdfPage": 75, "image": "pages/page_075.jpg", "y1": 0.55, "y2": 0.93}], "pdfPages": [74, 75, 76, 77]}, {"id": "rachis-18", "category": "rachis", "subregion": "Biopsies & Vertébroplastie", "number": "18", "title": "Biopsie disco-vertébrale thoracique par voie postérolatérale", "abordCrops": [{"pdfPage": 79, "image": "pages/page_079.jpg", "y1": 0.35, "y2": 0.73}], "pdfPages": [78, 79, 80, 81, 82]}, {"id": "rachis-19", "category": "rachis", "subregion": "Biopsies & Vertébroplastie", "number": "19", "title": "Biopsie vertébrale thoracique par voie transpédiculaire", "abordCrops": [{"pdfPage": 84, "image": "pages/page_084.jpg", "y1": 0.5, "y2": 0.93}], "pdfPages": [83, 84, 85, 86]}, {"id": "rachis-20", "category": "rachis", "subregion": "Biopsies & Vertébroplastie", "number": "20", "title": "Vertébroplastie par voie transpédiculaire", "abordCrops": [{"pdfPage": 88, "image": "pages/page_088.jpg", "y1": 0.22, "y2": 0.57}], "pdfPages": [87, 88, 89, 90]}, {"id": "rachis-21", "category": "rachis", "subregion": "Biopsies & Vertébroplastie", "number": "21", "title": "Biopsie disco-vertébrale du rachis cervical par voie antéro-latérale", "abordCrops": [{"pdfPage": 92, "image": "pages/page_092.jpg", "y1": 0.16, "y2": 0.46}], "pdfPages": [91, 92, 93]}, {"id": "epaule-01", "category": "epaule", "subregion": "Épaule", "number": "01", "title": "Arthrographie / Arthroscanner de l'épaule", "abordCrops": [{"pdfPage": 99, "image": "pages/page_099.jpg", "y1": 0.61, "y2": 0.93}], "pdfPages": [96, 97, 98, 99, 100]}, {"id": "epaule-02", "category": "epaule", "subregion": "Épaule", "number": "02", "title": "Infiltration gléno-humérale", "abordCrops": [{"pdfPage": 102, "image": "pages/page_102.jpg", "y1": 0.7, "y2": 0.945}], "pdfPages": [101, 102, 103]}, {"id": "epaule-03", "category": "epaule", "subregion": "Épaule", "number": "03", "title": "Distension capsulaire de l'épaule", "abordCrops": [{"pdfPage": 105, "image": "pages/page_105.jpg", "y1": 0.72, "y2": 0.945}], "pdfPages": [104, 105, 106]}, {"id": "epaule-04", "category": "epaule", "subregion": "Épaule", "number": "04", "title": "Ponction évacuatrice de calcification de l'épaule", "abordCrops": [{"pdfPage": 108, "image": "pages/page_108.jpg", "y1": 0.17, "y2": 0.4}], "pdfPages": [107, 108, 109]}, {"id": "epaule-05", "category": "epaule", "subregion": "Épaule", "number": "05", "title": "Infiltration sous-acromio-deltoïdienne / Bursographie", "abordCrops": [{"pdfPage": 111, "image": "pages/page_111.jpg", "y1": 0.18, "y2": 0.46}], "pdfPages": [110, 111]}, {"id": "epaule-06", "category": "epaule", "subregion": "Épaule", "number": "06", "title": "Infiltration de l'articulation acromio-claviculaire", "abordCrops": [{"pdfPage": 113, "image": "pages/page_113.jpg", "y1": 0.1, "y2": 0.33}], "pdfPages": [112, 113]}, {"id": "epaule-07", "category": "epaule", "subregion": "Épaule", "number": "07", "title": "Infiltration de l'articulation sterno-claviculaire", "abordCrops": [{"pdfPage": 115, "image": "pages/page_115.jpg", "y1": 0.2, "y2": 0.45}], "pdfPages": [114, 115]}, {"id": "epaule-08", "category": "epaule", "subregion": "Épaule", "number": "08", "title": "Biopsie synoviale de l'épaule", "abordCrops": [{"pdfPage": 117, "image": "pages/page_117.jpg", "y1": 0.58, "y2": 0.945}], "pdfPages": [116, 117, 118]}, {"id": "msup-01", "category": "membre-sup", "subregion": "Coude", "number": "01-02", "title": "Arthrographie & Infiltration du coude", "abordCrops": [{"pdfPage": 122, "image": "pages/page_122.jpg", "y1": 0.35, "y2": 0.945}], "pdfPages": [121, 122, 123]}, {"id": "msup-03", "category": "membre-sup", "subregion": "Coude", "number": "03", "title": "Biopsie synoviale du coude", "abordCrops": [{"pdfPage": 125, "image": "pages/page_125.jpg", "y1": 0.51, "y2": 0.945}], "pdfPages": [124, 125, 126]}, {"id": "msup-04", "category": "membre-sup", "subregion": "Poignet & Main", "number": "04", "title": "Arthrographie / Arthroscanner du poignet", "abordCrops": [{"pdfPage": 131, "image": "pages/page_131.jpg", "y1": 0.25, "y2": 0.68}], "pdfPages": [129, 130, 131, 132, 133]}, {"id": "msup-05", "category": "membre-sup", "subregion": "Poignet & Main", "number": "05", "title": "Infiltration du poignet", "abordCrops": [{"pdfPage": 135, "image": "pages/page_135.jpg", "y1": 0.35, "y2": 0.64}], "pdfPages": [134, 135]}, {"id": "msup-06", "category": "membre-sup", "subregion": "Poignet & Main", "number": "06", "title": "Biopsie synoviale du poignet", "abordCrops": [{"pdfPage": 137, "image": "pages/page_137.jpg", "y1": 0.38, "y2": 0.67}], "pdfPages": [136, 137]}, {"id": "msup-07", "category": "membre-sup", "subregion": "Poignet & Main", "number": "07", "title": "Infiltration de l'articulation trapézo-métacarpienne (Rhizarthrose)", "abordCrops": [{"pdfPage": 139, "image": "pages/page_139.jpg", "y1": 0.18, "y2": 0.51}], "pdfPages": [138, 139]}, {"id": "msup-08", "category": "membre-sup", "subregion": "Poignet & Main", "number": "08", "title": "Infiltration des articulations métacarpo-phalangiennes (2e à 5e doigts)", "abordCrops": [{"pdfPage": 141, "image": "pages/page_141.jpg", "y1": 0.18, "y2": 0.53}], "pdfPages": [140, 141]}, {"id": "msup-09", "category": "membre-sup", "subregion": "Poignet & Main", "number": "09", "title": "Infiltration de l'articulation métacarpo-phalangienne du pouce", "abordCrops": [{"pdfPage": 143, "image": "pages/page_143.jpg", "y1": 0.3, "y2": 0.56}], "pdfPages": [142, 143]}, {"id": "msup-10", "category": "membre-sup", "subregion": "Poignet & Main", "number": "10", "title": "Infiltration des articulations inter-phalangiennes proximales (IPP)", "abordCrops": [{"pdfPage": 145, "image": "pages/page_145.jpg", "y1": 0.18, "y2": 0.54}], "pdfPages": [144, 145]}, {"id": "pelv-01", "category": "bassin-hanche", "subregion": "Hanche", "number": "01", "title": "Arthrographie / Arthroscanner de la hanche", "abordCrops": [{"pdfPage": 149, "image": "pages/page_149.jpg", "y1": 0.23, "y2": 0.51}], "pdfPages": [147, 149, 150]}, {"id": "pelv-02", "category": "bassin-hanche", "subregion": "Hanche", "number": "02", "title": "Arthrographie / Ponction de hanche prothétique", "abordCrops": [{"pdfPage": 152, "image": "pages/page_152.jpg", "y1": 0.23, "y2": 0.51}], "pdfPages": [151, 152]}, {"id": "pelv-03", "category": "bassin-hanche", "subregion": "Hanche", "number": "03", "title": "Infiltration de la hanche", "abordCrops": [{"pdfPage": 154, "image": "pages/page_154.jpg", "y1": 0.22, "y2": 0.51}], "pdfPages": [153, 154]}, {"id": "pelv-04", "category": "bassin-hanche", "subregion": "Hanche", "number": "04", "title": "Ponction-lavage de la hanche", "abordCrops": [{"pdfPage": 156, "image": "pages/page_156.jpg", "y1": 0.28, "y2": 0.54}], "pdfPages": [155, 156]}, {"id": "pelv-05", "category": "bassin-hanche", "subregion": "Hanche", "number": "05", "title": "Test anesthésique de la hanche", "abordCrops": [{"pdfPage": 158, "image": "pages/page_158.jpg", "y1": 0.27, "y2": 0.55}], "pdfPages": [157, 158]}, {"id": "pelv-06", "category": "bassin-hanche", "subregion": "Bassin & Tendons", "number": "06", "title": "Infiltration de la bourse du tendon moyen glutéal", "abordCrops": [{"pdfPage": 160, "image": "pages/page_160.jpg", "y1": 0.18, "y2": 0.48}], "pdfPages": [159, 160]}, {"id": "pelv-07", "category": "bassin-hanche", "subregion": "Bassin & Tendons", "number": "07", "title": "Infiltration sacro-iliaque", "abordCrops": [{"pdfPage": 162, "image": "pages/page_162.jpg", "y1": 0.13, "y2": 0.41}], "pdfPages": [161, 162]}, {"id": "pelv-08", "category": "bassin-hanche", "subregion": "Bassin & Tendons", "number": "08", "title": "Infiltration de la symphyse pubienne", "abordCrops": [{"pdfPage": 164, "image": "pages/page_164.jpg", "y1": 0.17, "y2": 0.45}], "pdfPages": [163, 164]}, {"id": "pelv-09", "category": "bassin-hanche", "subregion": "Hanche", "number": "09", "title": "Biopsie synoviale de la hanche", "abordCrops": [{"pdfPage": 166, "image": "pages/page_166.jpg", "y1": 0.21, "y2": 0.48}, {"pdfPage": 167, "image": "pages/page_167.jpg", "y1": 0.07, "y2": 0.37}], "pdfPages": [165, 166, 167]}, {"id": "minf-01", "category": "membre-inf", "subregion": "Genou", "number": "01", "title": "Arthrographie du genou", "abordCrops": [{"pdfPage": 171, "image": "pages/page_171.jpg", "y1": 0.64, "y2": 0.945}], "pdfPages": [170, 171, 172]}, {"id": "minf-02", "category": "membre-inf", "subregion": "Genou", "number": "02", "title": "Infiltration du genou", "abordCrops": [{"pdfPage": 174, "image": "pages/page_174.jpg", "y1": 0.24, "y2": 0.52}], "pdfPages": [173, 174]}, {"id": "minf-03", "category": "membre-inf", "subregion": "Cheville", "number": "03", "title": "Arthrographie / Arthroscanner de la cheville", "abordCrops": [{"pdfPage": 179, "image": "pages/page_179.jpg", "y1": 0.23, "y2": 0.49}], "pdfPages": [178, 179]}, {"id": "minf-04", "category": "membre-inf", "subregion": "Cheville", "number": "04", "title": "Infiltration de la cheville (tibio-talienne)", "abordCrops": [{"pdfPage": 181, "image": "pages/page_181.jpg", "y1": 0.23, "y2": 0.5}], "pdfPages": [180, 181]}, {"id": "minf-05", "category": "membre-inf", "subregion": "Cheville", "number": "05", "title": "Biopsie synoviale de la cheville", "abordCrops": [{"pdfPage": 183, "image": "pages/page_183.jpg", "y1": 0.15, "y2": 0.46}], "pdfPages": [182, 183, 184]}, {"id": "minf-06", "category": "membre-inf", "subregion": "Arrière & Médio-pied", "number": "06", "title": "Infiltration sous-talienne (sous-astragalienne)", "abordCrops": [{"pdfPage": 185, "image": "pages/page_185.jpg", "y1": 0.34, "y2": 0.62}, {"pdfPage": 185, "image": "pages/page_185.jpg", "y1": 0.68, "y2": 0.945}], "pdfPages": [185]}, {"id": "minf-07", "category": "membre-inf", "subregion": "Arrière & Médio-pied", "number": "07", "title": "Infiltration talo-naviculaire (astragalo-scaphoïdienne)", "abordCrops": [{"pdfPage": 187, "image": "pages/page_187.jpg", "y1": 0.18, "y2": 0.48}], "pdfPages": [186, 187]}, {"id": "minf-08", "category": "membre-inf", "subregion": "Arrière & Médio-pied", "number": "08", "title": "Infiltration calcanéo-cuboïdienne (Chopart)", "abordCrops": [{"pdfPage": 189, "image": "pages/page_189.jpg", "y1": 0.17, "y2": 0.5}], "pdfPages": [188, 189]}, {"id": "minf-09", "category": "membre-inf", "subregion": "Arrière & Médio-pied", "number": "09", "title": "Infiltration cunéo-naviculaire (scapho-cunéenne)", "abordCrops": [{"pdfPage": 191, "image": "pages/page_191.jpg", "y1": 0.18, "y2": 0.49}], "pdfPages": [190, 191]}, {"id": "minf-10", "category": "membre-inf", "subregion": "Avant-pied (Lisfranc & MTP)", "number": "10", "title": "Infiltration de l'articulation du Lisfranc médiale", "abordCrops": [{"pdfPage": 193, "image": "pages/page_193.jpg", "y1": 0.19, "y2": 0.5}], "pdfPages": [192, 193]}, {"id": "minf-11", "category": "membre-inf", "subregion": "Avant-pied (Lisfranc & MTP)", "number": "11", "title": "Infiltration de l'articulation du Lisfranc latéral", "abordCrops": [{"pdfPage": 195, "image": "pages/page_195.jpg", "y1": 0.19, "y2": 0.56}], "pdfPages": [194, 195]}, {"id": "minf-12", "category": "membre-inf", "subregion": "Avant-pied (Lisfranc & MTP)", "number": "12", "title": "Infiltration des métatarso-phalangiennes (MTP)", "abordCrops": [{"pdfPage": 197, "image": "pages/page_197.jpg", "y1": 0.29, "y2": 0.59}], "pdfPages": [196, 197]}, {"id": "minf-13", "category": "membre-inf", "subregion": "Tendons & Bourses (Cheville)", "number": "13", "title": "Infiltration de la gaine des tendons fibulaires (péroniers)", "abordCrops": [{"pdfPage": 199, "image": "pages/page_199.jpg", "y1": 0.27, "y2": 0.54}], "pdfPages": [198, 199]}, {"id": "minf-14", "category": "membre-inf", "subregion": "Tendons & Bourses (Cheville)", "number": "14", "title": "Infiltration de la gaine du tendon du tibial postérieur", "abordCrops": [{"pdfPage": 201, "image": "pages/page_201.jpg", "y1": 0.18, "y2": 0.54}], "pdfPages": [200, 201]}, {"id": "minf-15", "category": "membre-inf", "subregion": "Tendons & Bourses (Cheville)", "number": "15", "title": "Infiltration de la bourse pré-achilléenne", "abordCrops": [{"pdfPage": 203, "image": "pages/page_203.jpg", "y1": 0.23, "y2": 0.5}], "pdfPages": [202, 203]}, {"id": "biopsie-principes", "category": "biopsies", "subregion": "Principes généraux", "number": "PRINCIPES", "title": "Biopsie des ceintures et des membres — Principes généraux & Technique coaxiale", "abordCrops": [{"pdfPage": 207, "image": "pages/page_207.jpg", "y1": 0.07, "y2": 0.52}], "pdfPages": [204, 205, 206, 207]}, {"id": "biopsie-os-ceintures", "category": "biopsies", "subregion": "Biopsies osseuses", "number": "A - C", "title": "Cas des os plats (A), des ceintures (B) et des os périphériques (C)", "abordCrops": [{"pdfPage": 208, "image": "pages/page_208.jpg", "y1": 0.65, "y2": 0.92}, {"pdfPage": 210, "image": "pages/page_210.jpg", "y1": 0.27, "y2": 0.62}], "pdfPages": [208, 209, 210, 211]}, {"id": "biopsie-tissus-mous", "category": "biopsies", "subregion": "Parties molles", "number": "D", "title": "Biopsie d'une masse des tissus mous", "abordCrops": [{"pdfPage": 212, "image": "pages/page_212.jpg", "y1": 0.7, "y2": 0.945}, {"pdfPage": 213, "image": "pages/page_213.jpg", "y1": 0.07, "y2": 0.66}], "pdfPages": [212, 213]}];
+
+    const CATEGORIES = [
+      { id: "all", label: "TOUT" },
+      { id: "rachis", label: "RACHIS" },
+      { id: "epaule", label: "ÉPAULE" },
+      { id: "membre-sup", label: "COUDE · POIGNET · MAIN" },
+      { id: "bassin-hanche", label: "HANCHE · BASSIN" },
+      { id: "membre-inf", label: "GENOU · CHEVILLE · PIED" },
+      { id: "biopsies", label: "BIOPSIES" }
+    ];
+
+    const APP_VERSION = "2026-11-04.6";
+    function checkForNewVersion() {
+      fetch(`version.json?ts=${Date.now()}`, { cache: "no-store" })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          if (!j || !j.version || j.version === APP_VERSION) return;
+          const u = new URL(location.href);
+          if (u.searchParams.get("v") === j.version) return;
+          u.searchParams.set("v", j.version);
+          location.replace(u.toString());
+        })
+        .catch(() => {});
+    }
+    checkForNewVersion();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForNewVersion();
+    });
+
+    const THEME_STORAGE_KEY = "cochin_os_theme_v1";
+    let activeCat = "all";
+    let searchQuery = "";
+    let currentLightboxItem = null;
+    let currentLightboxPage = 1;
+
+    (function setupBackLink() {
+      const link = document.getElementById("cochinBackLink");
+      if (window.location.pathname.includes("/guide-interne-cochin-os/")) {
+        link.setAttribute("href", "../index.html");
+      }
+    })();
+
+    function applyTheme(mode) {
+      const isDark = mode === "negatoscope";
+      document.documentElement.classList.toggle("negatoscope", isDark);
+      const label = document.getElementById("themeLabel");
+      if (label) label.textContent = isDark ? "PAPIER RADIO" : "NÉGATOSCOPE";
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", isDark ? "#070B10" : "#F2EFE9");
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("negatoscope");
+      const next = isDark ? "papier" : "negatoscope";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeStr(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById("catStrip");
+      strip.innerHTML = CATEGORIES.map(c => `
+        <button type="button" class="cat-pill ${c.id === activeCat ? 'active' : ''}" onclick="selectCat('${c.id}')">
+          ${escapeHtml(c.label)}
+        </button>
+      `).join("");
+    }
+
+    function selectCat(catId) {
+      activeCat = catId;
+      renderCategories();
+      renderStream();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      searchQuery = "";
+      document.getElementById("searchClear").classList.remove("visible");
+      renderStream();
+    }
+
+    function renderStream() {
+      const stream = document.getElementById("cardsStream");
+      const normQ = normalizeStr(searchQuery.trim());
+
+      const filtered = ITEMS.filter(it => {
+        if (activeCat !== "all" && it.category !== activeCat) return false;
+        if (!normQ) return true;
+        return normalizeStr(`${it.title} ${it.subregion}`).includes(normQ);
+      });
+
+      stream.innerHTML = filtered.map(it => {
+        const defaultPage = (it.abordCrops[0] && it.abordCrops[0].pdfPage) || it.pdfPages[0];
+        return `
+        <article class="abord-card">
+          <div class="abord-header" onclick="openItemPdf('${it.id}', ${defaultPage})">
+            <h2 class="abord-title">${escapeHtml(it.title)}</h2>
+            <div class="abord-header-right">
+              <span class="abord-region-tag">${escapeHtml(it.subregion)}</span>
+              <button type="button" class="abord-pdf-btn" onclick="event.stopPropagation(); openItemPdf('${it.id}', ${defaultPage})">
+                📄 PDF
+              </button>
+            </div>
+          </div>
+          <div class="abord-images-list">
+            ${it.abordCrops.map(c => `
+              <div class="abord-crop-viewport" style="--y1:${c.y1}; --y2:${c.y2};" onclick="openItemPdf('${it.id}', ${c.pdfPage})">
+                <img src="${c.image}" loading="lazy" alt="${escapeHtml(it.title)}" />
+              </div>
+            `).join("")}
+          </div>
+          <div class="abord-pdf-pages">
+            ${it.pdfPages.map(p => `
+              <button type="button" class="abord-page-pill" onclick="openItemPdf('${it.id}', ${p})">
+                🔍 Planche p.${p}
+              </button>
+            `).join("")}
+          </div>
+        </article>
+      `}).join("");
+    }
+
+    function openItemPdf(itemId, pdfPage) {
+      const item = ITEMS.find(x => x.id === itemId) || null;
+      currentLightboxItem = item;
+      currentLightboxPage = pdfPage || (item && item.pdfPages[0]) || 1;
+      updateLightbox();
+      document.getElementById("lightbox").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function openZoom(imgSrc, title) {
+      const m = String(imgSrc).match(/page_(\d+)\.jpg/);
+      const pageNum = m ? parseInt(m[1], 10) : 1;
+      const item = ITEMS.find(x => x.title === title || x.pdfPages.includes(pageNum)) || null;
+      currentLightboxItem = item;
+      currentLightboxPage = pageNum;
+      updateLightbox(imgSrc, title);
+      document.getElementById("lightbox").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function updateLightbox(overrideSrc, overrideTitle) {
+      const padded = String(currentLightboxPage).padStart(3, "0");
+      document.getElementById("lbImage").src = overrideSrc || `pages/page_${padded}.jpg`;
+      const titleText = overrideTitle || (currentLightboxItem ? currentLightboxItem.title : `Planche ${currentLightboxPage}`);
+      document.getElementById("lbTitle").textContent = titleText;
+
+      const pages = (currentLightboxItem && currentLightboxItem.pdfPages && currentLightboxItem.pdfPages.length > 0)
+        ? currentLightboxItem.pdfPages
+        : [currentLightboxPage];
+      const idx = pages.indexOf(currentLightboxPage);
+      const indicator = document.getElementById("lbPageIndicator");
+      const prevBtn = document.getElementById("lbPrevBtn");
+      const nextBtn = document.getElementById("lbNextBtn");
+
+      if (pages.length > 1 && idx !== -1) {
+        indicator.textContent = `P. ${currentLightboxPage} (${idx + 1}/${pages.length})`;
+        prevBtn.disabled = idx <= 0;
+        nextBtn.disabled = idx >= pages.length - 1;
+      } else {
+        indicator.textContent = `P. ${currentLightboxPage} / 213`;
+        prevBtn.disabled = currentLightboxPage <= 1;
+        nextBtn.disabled = currentLightboxPage >= 213;
+      }
+    }
+
+    function stepLightboxPage(delta) {
+      if (currentLightboxItem && currentLightboxItem.pdfPages && currentLightboxItem.pdfPages.length > 1) {
+        const pages = currentLightboxItem.pdfPages;
+        const idx = pages.indexOf(currentLightboxPage);
+        if (idx !== -1) {
+          const nextIdx = idx + delta;
+          if (nextIdx >= 0 && nextIdx < pages.length) {
+            currentLightboxPage = pages[nextIdx];
+            updateLightbox();
+          }
+          return;
+        }
+      }
+      currentLightboxPage = Math.max(1, Math.min(213, currentLightboxPage + delta));
+      updateLightbox();
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!document.getElementById("lightbox").classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightboxPage(-1);
+      else if (e.key === "ArrowRight") stepLightboxPage(1);
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      document.getElementById("searchClear").classList.toggle("visible", searchQuery.length > 0);
+      renderStream();
+    });
+
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme) applyTheme(savedTheme);
+      } catch (e) {}
+      renderCategories();
+      renderStream();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2EFE9" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Anticoag RI" />
+  <title>Anticoagulants & AAP — COCHIN·OS Radio B</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Mode "Papier Radio / Bone-OS" */
+      --bg: #F2EFE9;
+      --bg-card: #FAF8F4;
+      --bg-well: #E5E0D5;
+      --bg-elevated: #FFFFFF;
+      --ink: #11151C;
+      --ink-soft: #3D4552;
+      --ink-muted: #6E7785;
+      --line: #CFC9BC;
+      --line-heavy: #11151C;
+
+      /* Couleurs sémantiques cliniques */
+      --poursuite: #0D9488;
+      --poursuite-bg: rgba(13, 148, 136, 0.13);
+      --poursuite-border: rgba(13, 148, 136, 0.45);
+
+      --adaptation: #D97706;
+      --adaptation-bg: rgba(217, 119, 6, 0.14);
+      --adaptation-border: rgba(217, 119, 6, 0.48);
+
+      --arret: #E11D48;
+      --arret-bg: rgba(225, 29, 72, 0.13);
+      --arret-border: rgba(225, 29, 72, 0.45);
+
+      --xray: #0284C7;
+      --xray-soft: rgba(2, 132, 199, 0.12);
+      --vermilion: #FF4D2D;
+      --vermilion-soft: rgba(255, 77, 45, 0.12);
+
+      --key-shadow: 0 3px 0 #C5BEB0;
+      --key-shadow-active: 0 1px 0 #C5BEB0;
+      --radius: 14px;
+    }
+
+    html.negatoscope {
+      /* Mode "Négatoscope X-Ray" */
+      --bg: #070B10;
+      --bg-card: #0F161F;
+      --bg-well: #16202C;
+      --bg-elevated: #141E2B;
+      --ink: #EEF5FC;
+      --ink-soft: #9FB2C7;
+      --ink-muted: #60758B;
+      --line: #1E2C3B;
+      --line-heavy: #38BDF8;
+
+      --poursuite: #2DD4BF;
+      --poursuite-bg: rgba(45, 212, 191, 0.15);
+      --poursuite-border: rgba(45, 212, 191, 0.45);
+
+      --adaptation: #FBBF24;
+      --adaptation-bg: rgba(251, 191, 36, 0.15);
+      --adaptation-border: rgba(251, 191, 36, 0.45);
+
+      --arret: #FB7185;
+      --arret-bg: rgba(251, 113, 133, 0.16);
+      --arret-border: rgba(251, 113, 133, 0.48);
+
+      --xray: #38BDF8;
+      --xray-soft: rgba(56, 189, 248, 0.15);
+      --vermilion: #FF5B38;
+      --vermilion-soft: rgba(255, 91, 56, 0.16);
+
+      --key-shadow: 0 3px 0 #030508;
+      --key-shadow-active: 0 1px 0 #030508;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; /* pas de zoom au double-tap (le pincer reste possible) */
+    }
+    button, .m-med-cell, .badge-cell {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(var(--line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.45;
+      z-index: 0;
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* TOP BAR COMPACT */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
+    }
+    html.negatoscope .topbar {
+      border-bottom-color: var(--line);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 2px 0 var(--line);
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--line);
+    }
+    .action-pill.primary {
+      background: var(--ink);
+      color: var(--bg-card);
+      border-color: var(--ink);
+    }
+    html.negatoscope .action-pill.primary {
+      background: var(--xray);
+      color: #041019;
+      border-color: var(--xray);
+    }
+
+    /* NAVIGATION TABS (3 ONGLETS SIMPLES) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-well);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--ink);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      border: 1.5px solid var(--ink);
+    }
+    html.negatoscope .mode-tab.active {
+      border-color: var(--xray);
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* =================================================================
+       VIEW 1 : ASSISTANT DÉCISIONNEL ULTRA-SIMPLIFIÉ & MOBILE-FIRST
+       ================================================================= */
+
+    /* RESULT BANNER STICKY / PREMIER PLAN */
+    .result-hero {
+      background: var(--bg-card);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--key-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .result-hero.status-poursuite { border-color: var(--poursuite); }
+    .result-hero.status-adaptation { border-color: var(--adaptation); }
+    .result-hero.status-arret { border-color: var(--arret); }
+
+    .verdict-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+    }
+    .verdict-strip.status-poursuite {
+      background: var(--poursuite-bg);
+      border: 1.5px solid var(--poursuite-border);
+      color: var(--poursuite);
+    }
+    .verdict-strip.status-adaptation {
+      background: var(--adaptation-bg);
+      border: 1.5px solid var(--adaptation-border);
+      color: var(--adaptation);
+    }
+    .verdict-strip.status-arret {
+      background: var(--arret-bg);
+      border: 1.5px solid var(--arret-border);
+      color: var(--arret);
+    }
+
+    .verdict-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .verdict-badge-icon {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.75);
+      flex-shrink: 0;
+    }
+    html.negatoscope .verdict-badge-icon {
+      background: rgba(0,0,0,0.35);
+    }
+
+    .verdict-texts {
+      min-width: 0;
+    }
+    .verdict-pair {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+    .verdict-action {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 380px) {
+      .verdict-action { font-size: 17px; }
+    }
+
+    .copy-mini-btn {
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .before-after-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .before-after-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ba-box {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ba-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .ba-main {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .ba-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      line-height: 1.35;
+    }
+
+    /* DFG inline selector (only shown when AOD + Arrêt) */
+    .dfg-inline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-well);
+      padding: 7px 10px;
+      border-radius: 9px;
+      flex-wrap: wrap;
+    }
+    .dfg-inline-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .dfg-inline-pills {
+      display: flex;
+      gap: 5px;
+    }
+    .dfg-chip {
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .dfg-chip.active {
+      background: var(--xray);
+      color: #fff;
+      border-color: var(--xray);
+    }
+    html.negatoscope .dfg-chip.active {
+      color: #041019;
+    }
+
+    /* =================================================================
+       DATE DE L'INTERVENTION (CALENDRIER MOIS + PLANNING DATÉ)
+       ================================================================= */
+    .date-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .date-card.has-date { border-color: var(--xray); }
+    .date-card:has(.date-fold-btn) { padding: 0; }
+    .date-fold-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: left;
+      cursor: pointer;
+      border-radius: var(--radius);
+    }
+    .date-fold-cta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--xray-soft);
+      color: var(--xray);
+      white-space: nowrap;
+    }
+    .date-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .date-head-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin: 0;
+      color: var(--ink);
+    }
+    .date-optional {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: none;
+      margin-left: 4px;
+    }
+    .date-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .date-summary-value {
+      flex: 1;
+      min-width: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .date-summary-value::first-letter { text-transform: uppercase; }
+    .date-ghost-btn {
+      border: 1.5px solid var(--line);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cal-month {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      text-transform: capitalize;
+    }
+    .cal-arrow {
+      width: 40px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      padding: 2px 0;
+    }
+    .cal-day {
+      position: relative;
+      height: 40px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .cal-day.weekend { background: var(--bg-well); color: var(--ink-soft); }
+    .cal-day.past { opacity: 0.4; }
+    .cal-day.today { border: 2px solid var(--ink); }
+    .cal-day.selected {
+      background: var(--xray);
+      border-color: var(--xray);
+      color: #fff;
+      opacity: 1;
+    }
+    html.negatoscope .cal-day.selected { color: #041019; }
+    .cal-day.mk-stop { box-shadow: inset 0 -4px 0 var(--arret); }
+    .cal-day.mk-reprise { box-shadow: inset 0 -4px 0 var(--poursuite); }
+    .cal-empty { height: 40px; }
+    .cal-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .cal-legend i {
+      display: inline-block;
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .plan-box {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--xray);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .plan-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .plan-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 10px;
+      align-items: baseline;
+    }
+    .plan-date {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .plan-date small {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .plan-text { font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+    .plan-row.stop .plan-date { color: var(--arret); }
+    .plan-row.reprise .plan-date { color: var(--poursuite); }
+    .plan-copy-btn {
+      border: 2px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg-card);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+    }
+    html.negatoscope .plan-copy-btn { background: var(--xray); border-color: var(--xray); color: #041019; }
+    .plan-copy-btn.done { background: var(--poursuite); border-color: var(--poursuite); }
+
+    /* SIMPLE PICKER CARDS */
+    .picker-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .picker-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      margin: 0;
+      color: var(--ink);
+    }
+    .picker-step-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-well);
+      color: var(--ink-soft);
+    }
+
+    /* Category Tabs Horizontal Scroll on Mobile */
+    .cat-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      border: 1.5px solid var(--line);
+      background: var(--bg-well);
+      color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-btn.active {
+      background: var(--ink);
+      color: var(--bg-card);
+      border-color: var(--ink);
+    }
+    html.negatoscope .cat-btn.active {
+      background: var(--xray);
+      color: #041019;
+      border-color: var(--xray);
+    }
+
+    /* Compact Chip Grid for Gestes & Molecules */
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .chips-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .item-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.1s ease;
+      min-height: 46px;
+    }
+    .item-chip.selected {
+      border: 2px solid var(--vermilion);
+      background: var(--vermilion-soft);
+      box-shadow: 0 2px 0 var(--vermilion);
+    }
+    html.negatoscope .item-chip.selected {
+      border-color: var(--xray);
+      background: var(--xray-soft);
+      box-shadow: 0 2px 0 var(--xray);
+    }
+
+    .chip-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .chip-brand {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    /* =================================================================
+       VIEW 2 : TABLEAU MOBILE-FIRST (CARTES SUR MOBILE + TABLEAU DESKTOP)
+       ================================================================= */
+
+    .matrix-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .matrix-search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--xray);
+    }
+
+    /* Mobile Cards List for Tableau */
+    .mobile-matrix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-proc-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    .m-proc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 7px;
+    }
+
+    .m-proc-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--ink);
+    }
+    .m-proc-cat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: var(--bg-well);
+      color: var(--ink-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .m-med-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .m-med-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .m-med-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .m-med-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .m-med-cell .badge-cell {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .badge-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .badge-cell.poursuite {
+      background: var(--poursuite-bg);
+      color: var(--poursuite);
+      border: 1px solid var(--poursuite-border);
+    }
+    .badge-cell.adaptation {
+      background: var(--adaptation-bg);
+      color: var(--adaptation);
+      border: 1px solid var(--adaptation-border);
+    }
+    .badge-cell.arret {
+      background: var(--arret-bg);
+      color: var(--arret);
+      border: 1px solid var(--arret-border);
+    }
+
+    /* Desktop Full Table (with sticky first column on scroll) */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--key-shadow);
+      -webkit-overflow-scrolling: touch;
+    }
+    html.negatoscope .table-wrap {
+      border-color: #26384B;
+    }
+
+    table.protocol-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 12px;
+    }
+    table.protocol-table th,
+    table.protocol-table td {
+      border: 1px solid var(--line);
+      padding: 7px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.protocol-table thead th {
+      background: var(--bg-well);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    table.protocol-table thead tr.sub-header th {
+      background: var(--bg-elevated);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    table.protocol-table td.proc-cell {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      text-align: left;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-card);
+      min-width: 165px;
+      max-width: 200px;
+      box-shadow: 2px 0 4px rgba(0,0,0,0.06);
+      cursor: pointer;
+    }
+
+    /* Responsive toggle between Mobile Cards and Desktop Grid in View 2 */
+    .desktop-matrix-only {
+      display: block;
+    }
+    @media (max-width: 980px) {
+      .desktop-matrix-only {
+        display: none;
+      }
+    }
+    .mobile-matrix-only {
+      display: none;
+    }
+    @media (max-width: 980px) {
+      .mobile-matrix-only {
+        display: flex;
+      }
+    }
+
+    /* VIEW 3 : RÈGLES D'ARRÊT & REPRISE (MOBILE CARDS) */
+    .rules-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .rules-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rule-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 0 var(--line);
+    }
+    .rule-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+    .rule-mol {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .rule-fam {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-well);
+      color: var(--ink-soft);
+    }
+    .rule-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12.5px;
+    }
+    .rule-row-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 1. TOP BAR COMPACTE -->
+    <header class="topbar">
+      <div class="brand-left">
+        <a href="https://mrthomaslef.github.io/guide-interne-cochin-os/" class="back-btn" title="Retour COCHIN·OS">
+          <span>←</span>
+          <span>OS</span>
+        </a>
+        <div class="brand-titles">
+          <h1 class="brand-title">ANTICOAGULANTS &amp; AAP</h1>
+          <div class="brand-sub">COCHIN RADIO B • RFE GIHP / SFAR / SFR 2026</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="PROCEDURE_ANTICOAGULANTS.pdf" target="_blank" rel="noopener" class="action-pill primary" title="Voir le PDF original envoyé par Anne-Marie">
+          <span>📄 PDF</span>
+        </a>
+        <button type="button" class="action-pill" onclick="toggleTheme()" id="themeBtn" title="Mode Sombre / Clair">
+          <span>◐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. ONGLETS (TABLEAU EN PREMIER PLAN OU ASSISTANT RAPIDE) -->
+    <nav class="mode-tabs" aria-label="Navigation">
+      <button type="button" class="mode-tab active" data-tab="assistant" onclick="switchTab('assistant')">
+        <span>⚡ Assistant</span>
+      </button>
+      <button type="button" class="mode-tab" data-tab="matrix" onclick="switchTab('matrix')">
+        <span>📋 Tableau</span>
+      </button>
+      <button type="button" class="mode-tab" data-tab="rules" onclick="switchTab('rules')">
+        <span>⏱️ Délais J-X</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================
+         ONGLET 1 : ASSISTANT DÉCISIONNEL SIMPLIFIÉ (RÉSULTAT EN HAUT + 2 CLICS)
+         ================================================================= -->
+    <section id="view-assistant" class="view-panel active">
+      <!-- DATE DE L'INTERVENTION (FACULTATIVE) -->
+      <div class="date-card" id="dateCard"></div>
+
+      <!-- CONDUITE À TENIR EN PREMIER PLAN -->
+      <div id="decisionResultContainer"></div>
+
+      <!-- ÉTAPE 1 : CHOIX DU GESTE (PILS DE CATÉGORIE + BOUTONS DIRECTS) -->
+      <div class="picker-card">
+        <div class="picker-header">
+          <h2 class="picker-title">1. Geste prévu</h2>
+          <span class="picker-step-tag" id="selectedProcLabel">Épidurale lombaire basse</span>
+        </div>
+
+        <div class="cat-strip" id="procCatPills"></div>
+        <div class="chips-grid" id="procChoiceGrid"></div>
+      </div>
+
+      <!-- ÉTAPE 2 : CHOIX DU TRAITEMENT (BOUTONS DIRECTS SANS RECHERCHE) -->
+      <div class="picker-card">
+        <div class="picker-header">
+          <h2 class="picker-title">2. Traitement du patient</h2>
+          <span class="picker-step-tag" id="selectedMedLabel">Eliquis / Xarelto / Lixiana</span>
+        </div>
+
+        <div class="chips-grid" id="medChoiceGrid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ONGLET 2 : TABLEAU COMPLET ADAPTÉ MOBILE (CARTES) & DESKTOP (GRILLE)
+         ================================================================= -->
+    <section id="view-matrix" class="view-panel">
+      <div class="matrix-toolbar">
+        <div class="matrix-search-row">
+          <input
+            type="search"
+            id="matrixSearchInput"
+            class="search-input"
+            placeholder="Filtrer un geste (ex: genou, épidurale, biopsie, cimentoplastie...)"
+            oninput="renderAllMatrices()"
+          />
+        </div>
+        <div class="cat-strip" id="matrixCatPills"></div>
+      </div>
+
+      <!-- VUE MOBILE : CARTES PAR GESTE ULTRA-LISIBLES SANS SCROLL HORIZONTAL -->
+      <div class="mobile-matrix-list mobile-matrix-only" id="mobileMatrixContainer"></div>
+
+      <!-- VUE ORDINATEUR / TABLETTE : TABLEAU COMPLET AVEC 1re COLONNE FIXE -->
+      <div class="table-wrap desktop-matrix-only">
+        <table class="protocol-table" id="fullMatrixTable"></table>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ONGLET 3 : FICHES DÉLAIS D'ARRÊT / ADAPTATION / REPRISE (PAGE 3)
+         ================================================================= -->
+    <section id="view-rules" class="view-panel">
+      <div class="rules-cards-grid">
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Aspirine seule (Kardégic®, Résitune®)</span>
+            <span class="rule-fam">AAP</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt requis</span>
+            <span>Dernière prise à <strong>J-3</strong></span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--poursuite);">↻ Reprise</span>
+            <span>À <strong>H+6</strong> après la fin du geste</span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Clopidogrel (Plavix®) / Ticagrélor (Brilique®)</span>
+            <span class="rule-fam">Autre AAP</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--adaptation);">✓ Si Adaptation</span>
+            <span>Relais par <strong>Aspirine seule à J-5</strong></span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt</span>
+            <span>Dernière prise à <strong>J-5</strong></span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--poursuite);">↻ Reprise</span>
+            <span><strong>Aspirine H+6</strong>, reprise ttt habituel à <strong>J+1</strong></span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Prasugrel (Efient®)</span>
+            <span class="rule-fam">Autre AAP</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--adaptation);">✓ Si Adaptation</span>
+            <span>Relais par <strong>Aspirine seule à J-7</strong></span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt</span>
+            <span>Dernière prise à <strong>J-7</strong></span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--poursuite);">↻ Reprise</span>
+            <span><strong>Aspirine H+6</strong>, reprise ttt habituel à <strong>J+1</strong></span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Aspirine + autre AAP (Duoplavin®)</span>
+            <span class="rule-fam">Double AAP</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--adaptation);">✓ Si Adaptation</span>
+            <span>Maintien <strong>Aspirine seule dès J-5</strong> (arrêt 2e AAP à J-5)</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt</span>
+            <span>Arrêt à <strong>J-5</strong> (discuter avec cardiologue)</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--poursuite);">↻ Reprise</span>
+            <span><strong>Aspirine H+6</strong>, reprise ttt à <strong>J+1</strong></span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">AVK : Coumadine®, Préviscan®, Sintrom®</span>
+            <span class="rule-fam">AVK</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt</span>
+            <span>
+              • <strong>Warfarine (Coumadine®)</strong> : dernière prise <strong>J-6</strong><br>
+              • <strong>Fluindione (Préviscan®)</strong> : dernière prise <strong>J-5</strong><br>
+              • <strong>Acénocoumarol (Sintrom®)</strong> : dernière prise <strong>J-4</strong>
+            </span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--poursuite);">↻ Reprise</span>
+            <span>Reprise à <strong>J+1</strong></span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Eliquis®, Xarelto®, Lixiana®</span>
+            <span class="rule-fam">AOD (xaban)</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--adaptation);">✓ Si Adaptation</span>
+            <span><strong>Sauter prise veille au soir ET matin du geste</strong> (1x/j ou 2x/j). Reprise <strong>≥ H+6</strong> aux doses habituelles.</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt</span>
+            <span>
+              • <strong>DFG ≥ 30</strong> : dernière prise <strong>J-3</strong><br>
+              • <strong>DFG &lt; 30</strong> : dernière prise <strong>J-5</strong><br>
+              Reprise 12–24h à dose préventive, puis 48–72h à dose curative.
+            </span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Dabigatran (Pradaxa®)</span>
+            <span class="rule-fam">AOD (Pradaxa)</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--adaptation);">✓ Si Adaptation</span>
+            <span><strong>Sauter prise veille au soir ET matin du geste</strong>. Reprise <strong>≥ H+6</strong> après fin du geste.</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--arret);">✕ Si Arrêt</span>
+            <span>
+              • <strong>DFG ≥ 50</strong> : dernière prise <strong>J-3</strong><br>
+              • <strong>30 ≤ DFG &lt; 50</strong> : dernière prise <strong>J-5</strong><br>
+              Reprise 12–24h à dose préventive, puis 48–72h à dose curative.
+            </span>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span class="rule-mol">Héparines (HBPM, HNF SC, HNF IVSE)</span>
+            <span class="rule-fam">Héparines</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--adaptation);">✓ Adaptation systématique</span>
+            <span>
+              • <strong>HBPM (Lovenox®, Innohep®)</strong> : <strong>H-24</strong><br>
+              • <strong>HNF SC (Calciparine®)</strong> : entre <strong>H-8 et H-12</strong><br>
+              • <strong>HNF IVSE (Héparine sodique)</strong> : entre <strong>H-4 et H-6</strong>
+            </span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row-label" style="color:var(--poursuite);">↻ Reprise</span>
+            <span><strong>H+6</strong> à dose préventive, et si besoin <strong>J2</strong> à dose curative</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      COCHIN·OS RADIO B • DR TALABARD, DR DASTE, DR CHAGNAS-MARTIN (MAJ JUILLET 2026)
+    </footer>
+  </div>
+
+  <script>
+    const PROCEDURES = [
+      // 1. Périphérique & PRP
+      {
+        id: "hanche",
+        category: "Périphérique & PRP",
+        title: "Hanche",
+        subtitle: "Infiltration / PRP",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "genou",
+        category: "Périphérique & PRP",
+        title: "Genou",
+        subtitle: "Adaptation AOD si lavage",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite_ou_adaptation", aodCondition: "Poursuite (Adaptation si lavage)", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "cheville_pied",
+        category: "Périphérique & PRP",
+        title: "Cheville & pied",
+        subtitle: "Infiltration / PRP",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "epaule",
+        category: "Périphérique & PRP",
+        title: "Épaule",
+        subtitle: "Adaptation AOD si capsulodistension",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite_ou_adaptation", aodCondition: "Poursuite (Adaptation si capsulodistension)", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "coude",
+        category: "Périphérique & PRP",
+        title: "Coude",
+        subtitle: "Infiltration / PRP",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "poignet_main",
+        category: "Périphérique & PRP",
+        title: "Poignet & main",
+        subtitle: "Infiltration / PRP",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+
+      // 2. Rachis
+      {
+        id: "iap_lombaire",
+        category: "Rachis",
+        title: "IAP lombaire",
+        subtitle: "Articulaire postérieure lombaire",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "epidurale_lombaire_basse",
+        category: "Rachis",
+        title: "Épidurale lombaire basse",
+        subtitle: "Inter-épineuse / hiatus",
+        cells: { aspirine: "poursuite", autre_aap: "adaptation", bitherapie_aap: "adaptation", avk: "arret", aod: "adaptation", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "epidurale_lombaire_haute",
+        category: "Rachis",
+        title: "Épidurale lombaire haute",
+        subtitle: "Haute ou foraminale",
+        cells: { aspirine: "poursuite", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "iap_cervicale",
+        category: "Rachis",
+        title: "IAP cervicale",
+        subtitle: "Articulaire postérieure cervicale",
+        cells: { aspirine: "poursuite", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "intra_durale",
+        category: "Rachis",
+        title: "Intra-durale / Sacco",
+        subtitle: "PL / saccoradiculographie",
+        cells: { aspirine: "poursuite", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "sacro_iliaque",
+        category: "Rachis",
+        title: "Sacro-iliaque",
+        subtitle: "Infiltration sacro-iliaque",
+        cells: { aspirine: "poursuite", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+
+      // 3. Cimentoplastie & Vissage
+      {
+        id: "cimentoplastie_vertebrale",
+        category: "Cimento & Vissage",
+        title: "Cimentoplastie vertébrale",
+        subtitle: "Vertébroplastie / cyphoplastie",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "sacroplastie",
+        category: "Cimento & Vissage",
+        title: "Sacroplastie",
+        subtitle: "Cimentoplastie sacrée",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "vissage_bassin",
+        category: "Cimento & Vissage",
+        title: "Vissage cimenté bassin",
+        subtitle: "Ostéosynthèse percutanée",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+
+      // 4. Biopsies
+      {
+        id: "biopsie_pm_superficielle",
+        category: "Biopsies",
+        title: "Biopsie PM superficielle",
+        subtitle: "Parties molles (superficielle)",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "biopsie_pm_profonde",
+        category: "Biopsies",
+        title: "Biopsie PM profonde",
+        subtitle: "Parties molles (masse profonde)",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "biopsie_synoviale",
+        category: "Biopsies",
+        title: "Biopsie synoviale",
+        subtitle: "Échographie ou scanner",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "biopsie_osseuse",
+        category: "Biopsies",
+        title: "Biopsie osseuse / disco",
+        subtitle: "Osseuse ou disco-vertébrale",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+
+      // 5. Ablations
+      {
+        id: "rf_cryo_nerfs",
+        category: "Ablations",
+        title: "RF / Cryo nerfs",
+        subtitle: "Nerfs géniculés, Morton",
+        cells: { aspirine: "poursuite", autre_aap: "poursuite", bitherapie_aap: "poursuite", avk: "poursuite", aod: "poursuite", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "rf_cryo_profonde",
+        category: "Ablations",
+        title: "RF / Cryo tumeur profonde",
+        subtitle: "Osseuse ou parties molles",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      },
+      {
+        id: "ect_sclerotherapie",
+        category: "Ablations",
+        title: "ECT / Sclérothérapie",
+        subtitle: "Électrochimiothérapie / Scléro",
+        cells: { aspirine: "arret", autre_aap: "arret", bitherapie_aap: "arret", avk: "arret", aod: "arret", hbpm: "adaptation", hnf_sc: "adaptation", hnf_ivse: "adaptation" }
+      }
+    ];
+
+    const MEDICATIONS = [
+      {
+        id: "aspirine",
+        colKey: "aspirine",
+        title: "Aspirine seule",
+        brands: "Kardégic®, Résitune®",
+        rules: {
+          adaptation: { text: "Poursuite habituelle", detail: "Pas d'arrêt nécessaire." },
+          arret: { text: "Dernière prise à J-3", detail: "Arrêt 3 jours avant le geste." },
+          reprise: "Reprise à H+6 après le geste."
+        }
+      },
+      {
+        id: "clopidogrel",
+        colKey: "autre_aap",
+        title: "Clopidogrel / Ticagrélor",
+        brands: "Plavix®, Brilique®",
+        rules: {
+          adaptation: { text: "Relais Aspirine seule à J-5", detail: "Arrêt Plavix/Brilique à J-5 et relais Aspirine seule." },
+          arret: { text: "Dernière prise à J-5", detail: "Arrêt complet à J-5." },
+          reprise: "Aspirine à H+6, reprise ttt habituel à J+1."
+        }
+      },
+      {
+        id: "prasugrel",
+        colKey: "autre_aap",
+        title: "Prasugrel",
+        brands: "Efient®",
+        rules: {
+          adaptation: { text: "Relais Aspirine seule à J-7", detail: "Arrêt Efient à J-7 et relais Aspirine seule." },
+          arret: { text: "Dernière prise à J-7", detail: "Arrêt complet à J-7." },
+          reprise: "Aspirine à H+6, reprise Efient à J+1."
+        }
+      },
+      {
+        id: "bitherapie_aap",
+        colKey: "bitherapie_aap",
+        title: "Aspirine + autre AAP",
+        brands: "Duoplavin® / Bithérapie",
+        rules: {
+          adaptation: { text: "Aspirine seule dès J-5", detail: "Arrêt du 2e AAP à J-5, maintien Aspirine seule." },
+          arret: { text: "Dernière prise à J-5", detail: "Arrêt à J-5 (avec accord cardiologique)." },
+          reprise: "Aspirine à H+6, reprise ttt complet à J+1."
+        }
+      },
+      {
+        id: "aod_xaban",
+        colKey: "aod",
+        title: "Eliquis / Xarelto / Lixiana",
+        brands: "Apixaban, Rivaroxaban, Edoxaban",
+        needsDfgOnStop: true,
+        rules: {
+          adaptation: {
+            text: "Sauter prise veille au soir ET matin du geste",
+            detail: "Quel que soit le schéma (1x/j ou 2x/j)."
+          },
+          arret: {
+            textByDfg: {
+              gt50: "Dernière prise à J-3 (DFG ≥ 30)",
+              "30to50": "Dernière prise à J-3 (DFG ≥ 30)",
+              lt30: "Dernière prise à J-5 (DFG < 30)"
+            },
+            detail: "DFG ≥ 30 : dernière prise J-3 • DFG < 30 : dernière prise J-5."
+          },
+          repriseAdaptation: "Reprise ≥ 6h après la fin du geste aux doses habituelles.",
+          repriseArret: "Reprise 12–24h post-geste à dose préventive, puis 48–72h à dose curative."
+        }
+      },
+      {
+        id: "dabigatran",
+        colKey: "aod",
+        title: "Dabigatran",
+        brands: "Pradaxa®",
+        needsDfgOnStop: true,
+        rules: {
+          adaptation: {
+            text: "Sauter prise veille au soir ET matin du geste",
+            detail: "Suspendre la veille au soir et le matin."
+          },
+          arret: {
+            textByDfg: {
+              gt50: "Dernière prise à J-3 (DFG ≥ 50)",
+              "30to50": "Dernière prise à J-5 (30 ≤ DFG < 50)",
+              lt30: "Dernière prise ≥ J-5 (DFG < 30)"
+            },
+            detail: "DFG ≥ 50 : dernière prise J-3 • 30 ≤ DFG < 50 : dernière prise J-5."
+          },
+          repriseAdaptation: "Reprise ≥ 6h après la fin du geste.",
+          repriseArret: "Reprise 12–24h post-geste à dose préventive, puis 48–72h à dose curative."
+        }
+      },
+      {
+        id: "warfarine",
+        colKey: "avk",
+        title: "Warfarine",
+        brands: "Coumadine® (AVK)",
+        rules: {
+          adaptation: { text: "Poursuite", detail: "" },
+          arret: { text: "Dernière prise à J-6", detail: "Contrôler l'INR avant le geste." },
+          reprise: "Reprise à J+1."
+        }
+      },
+      {
+        id: "fluindione",
+        colKey: "avk",
+        title: "Fluindione",
+        brands: "Préviscan® (AVK)",
+        rules: {
+          adaptation: { text: "Poursuite", detail: "" },
+          arret: { text: "Dernière prise à J-5", detail: "Contrôler l'INR avant le geste." },
+          reprise: "Reprise à J+1."
+        }
+      },
+      {
+        id: "acenocoumarol",
+        colKey: "avk",
+        title: "Acénocoumarol",
+        brands: "Sintrom® (AVK)",
+        rules: {
+          adaptation: { text: "Poursuite", detail: "" },
+          arret: { text: "Dernière prise à J-4", detail: "Contrôler l'INR avant le geste." },
+          reprise: "Reprise à J+1."
+        }
+      },
+      {
+        id: "hbpm",
+        colKey: "hbpm",
+        title: "HBPM",
+        brands: "Lovenox®, Innohep®",
+        rules: {
+          adaptation: { text: "Dernière injection à H-24", detail: "Suspendre 24h avant le geste." },
+          arret: { text: "Dernière injection à H-24", detail: "Suspendre 24h avant le geste." },
+          reprise: "H+6 préventive, et si besoin J2 curative."
+        }
+      },
+      {
+        id: "hnf_sc",
+        colKey: "hnf_sc",
+        title: "HNF Sous-Cutanée",
+        brands: "Héparine calcique",
+        rules: {
+          adaptation: { text: "Arrêt entre H-8 et H-12", detail: "Dernière injection 8 à 12h avant." },
+          arret: { text: "Arrêt entre H-8 et H-12", detail: "Dernière injection 8 à 12h avant." },
+          reprise: "H+6 préventive, et si besoin J2 curative."
+        }
+      },
+      {
+        id: "hnf_ivse",
+        colKey: "hnf_ivse",
+        title: "HNF IVSE",
+        brands: "Héparine sodique SE",
+        rules: {
+          adaptation: { text: "Arrêt entre H-4 et H-6", detail: "Arrêter la seringue électrique 4 à 6h avant." },
+          arret: { text: "Arrêt entre H-4 et H-6", detail: "Arrêter la seringue électrique 4 à 6h avant." },
+          reprise: "H+6 préventive, et si besoin J2 curative."
+        }
+      }
+    ];
+
+    // Planning daté : [décalage début, décalage fin, texte, type] (J0 = jour du geste)
+    const DATED = {
+      aspirine: {
+        arret: [[-3, -3, "Dernière prise d'Aspirine", "stop"]],
+        reprise: [[0, 0, "Reprise de l'Aspirine à H+6 après le geste", "reprise"]]
+      },
+      clopidogrel: {
+        adaptation: [[-5, -5, "Arrêt Plavix® / Brilique® — relais par Aspirine seule", "stop"]],
+        arret: [[-5, -5, "Dernière prise de Plavix® / Brilique®", "stop"]],
+        reprise: [[0, 0, "Aspirine à H+6 après le geste", "reprise"], [1, 1, "Reprise du traitement habituel", "reprise"]]
+      },
+      prasugrel: {
+        adaptation: [[-7, -7, "Arrêt Efient® — relais par Aspirine seule", "stop"]],
+        arret: [[-7, -7, "Dernière prise d'Efient®", "stop"]],
+        reprise: [[0, 0, "Aspirine à H+6 après le geste", "reprise"], [1, 1, "Reprise d'Efient®", "reprise"]]
+      },
+      bitherapie_aap: {
+        adaptation: [[-5, -5, "Arrêt du 2e antiagrégant — maintien de l'Aspirine seule", "stop"]],
+        arret: [[-5, -5, "Dernière prise (Aspirine + 2e AAP) — avec accord du cardiologue", "stop"]],
+        reprise: [[0, 0, "Aspirine à H+6 après le geste", "reprise"], [1, 1, "Reprise du traitement complet", "reprise"]]
+      },
+      aod_xaban: {
+        adaptation: [[-1, -1, "Pas de prise le soir (veille du geste)", "stop"], [0, 0, "Pas de prise le matin du geste", "stop"]],
+        arretByDfg: {
+          gt50: [[-3, -3, "Dernière prise (DFG ≥ 30)", "stop"]],
+          "30to50": [[-3, -3, "Dernière prise (DFG ≥ 30)", "stop"]],
+          lt30: [[-5, -5, "Dernière prise (DFG < 30)", "stop"]]
+        },
+        repriseAdaptation: [[0, 0, "Reprise ≥ 6 h après la fin du geste, aux doses habituelles", "reprise"]],
+        repriseArret: [[0, 1, "Reprise à dose préventive, 12 à 24 h après le geste", "reprise"], [2, 3, "Reprise à dose curative, 48 à 72 h après le geste", "reprise"]]
+      },
+      dabigatran: {
+        adaptation: [[-1, -1, "Pas de prise le soir (veille du geste)", "stop"], [0, 0, "Pas de prise le matin du geste", "stop"]],
+        arretByDfg: {
+          gt50: [[-3, -3, "Dernière prise (DFG ≥ 50)", "stop"]],
+          "30to50": [[-5, -5, "Dernière prise (30 ≤ DFG < 50)", "stop"]],
+          lt30: [[-5, -5, "Dernière prise au plus tard (DFG < 30 — avis spécialisé)", "stop"]]
+        },
+        repriseAdaptation: [[0, 0, "Reprise ≥ 6 h après la fin du geste", "reprise"]],
+        repriseArret: [[0, 1, "Reprise à dose préventive, 12 à 24 h après le geste", "reprise"], [2, 3, "Reprise à dose curative, 48 à 72 h après le geste", "reprise"]]
+      },
+      warfarine: {
+        arret: [[-6, -6, "Dernière prise de Coumadine®", "stop"], [-1, 0, "Contrôle de l'INR avant le geste", "info"]],
+        reprise: [[1, 1, "Reprise de Coumadine®", "reprise"]]
+      },
+      fluindione: {
+        arret: [[-5, -5, "Dernière prise de Préviscan®", "stop"], [-1, 0, "Contrôle de l'INR avant le geste", "info"]],
+        reprise: [[1, 1, "Reprise de Préviscan®", "reprise"]]
+      },
+      acenocoumarol: {
+        arret: [[-4, -4, "Dernière prise de Sintrom®", "stop"], [-1, 0, "Contrôle de l'INR avant le geste", "info"]],
+        reprise: [[1, 1, "Reprise de Sintrom®", "reprise"]]
+      },
+      hbpm: {
+        adaptation: [[-1, -1, "Dernière injection ≥ 24 h avant le geste (H-24)", "stop"]],
+        arret: [[-1, -1, "Dernière injection ≥ 24 h avant le geste (H-24)", "stop"]],
+        reprise: [[0, 0, "Reprise à H+6 à dose préventive", "reprise"], [2, 2, "Si besoin, reprise à dose curative (J2)", "reprise"]]
+      },
+      hnf_sc: {
+        adaptation: [[-1, 0, "Dernière injection 8 à 12 h avant le geste (H-12 / H-8)", "stop"]],
+        arret: [[-1, 0, "Dernière injection 8 à 12 h avant le geste (H-12 / H-8)", "stop"]],
+        reprise: [[0, 0, "Reprise à H+6 à dose préventive", "reprise"], [2, 2, "Si besoin, reprise à dose curative (J2)", "reprise"]]
+      },
+      hnf_ivse: {
+        adaptation: [[0, 0, "Arrêt de la seringue électrique 4 à 6 h avant le geste", "stop"]],
+        arret: [[0, 0, "Arrêt de la seringue électrique 4 à 6 h avant le geste", "stop"]],
+        reprise: [[0, 0, "Reprise à H+6 à dose préventive", "reprise"], [2, 2, "Si besoin, reprise à dose curative (J2)", "reprise"]]
+      }
+    };
+
+    const CATEGORIES = ["Tous", "Périphérique & PRP", "Rachis", "Cimento & Vissage", "Biopsies", "Ablations"];
+
+    let selectedProcId = "epidurale_lombaire_basse";
+    let selectedMedId = "aod_xaban";
+    let selectedCat = "Rachis";
+    let matrixCat = "Tous";
+    let selectedDfg = "gt50";
+    let currentCrText = "";
+    let procDate = null;          // Date (minuit local) ou null
+    let calOpen = false;
+    let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+
+    const THEME_STORAGE_KEY = "cochin_os_theme_v1";
+
+    function applyTheme(mode) {
+      const isDark = mode === "negatoscope";
+      document.documentElement.classList.toggle("negatoscope", isDark);
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", isDark ? "#070B10" : "#F2EFE9");
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("negatoscope");
+      const next = isDark ? "papier" : "negatoscope";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `view-${tabId}`);
+      });
+    }
+
+    function setDfg(val) {
+      selectedDfg = val;
+      renderDecisionResult();
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById("procCatPills");
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-btn ${selectedCat === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join("");
+
+      const mContainer = document.getElementById("matrixCatPills");
+      if (mContainer) {
+        mContainer.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="cat-btn ${matrixCat === cat ? 'active' : ''}" onclick="selectMatrixCategory('${cat}')">
+            ${cat}
+          </button>
+        `).join("");
+      }
+    }
+
+    function selectCategory(cat) {
+      selectedCat = cat;
+      renderCategoryPills();
+      renderProcedureChoices();
+    }
+
+    function selectMatrixCategory(cat) {
+      matrixCat = cat;
+      renderCategoryPills();
+      renderAllMatrices();
+    }
+
+    function renderProcedureChoices() {
+      const grid = document.getElementById("procChoiceGrid");
+      const filtered = PROCEDURES.filter(p => selectedCat === "Tous" || p.category === selectedCat);
+
+      grid.innerHTML = filtered.map(p => `
+        <button type="button" class="item-chip ${p.id === selectedProcId ? 'selected' : ''}" onclick="selectProcedure('${p.id}')">
+          <span class="chip-name">${p.title}</span>
+          <span class="chip-brand">${p.subtitle}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectProcedure(id) {
+      selectedProcId = id;
+      const p = PROCEDURES.find(x => x.id === id);
+      if (p) document.getElementById("selectedProcLabel").textContent = p.title;
+      renderProcedureChoices();
+      renderDecisionResult();
+    }
+
+    function renderMedChoices() {
+      const grid = document.getElementById("medChoiceGrid");
+      grid.innerHTML = MEDICATIONS.map(m => `
+        <button type="button" class="item-chip ${m.id === selectedMedId ? 'selected' : ''}" onclick="selectMed('${m.id}')">
+          <span class="chip-name">${m.title}</span>
+          <span class="chip-brand">${m.brands}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectMed(id) {
+      selectedMedId = id;
+      const m = MEDICATIONS.find(x => x.id === id);
+      if (m) document.getElementById("selectedMedLabel").textContent = m.title;
+      renderMedChoices();
+      renderDecisionResult();
+    }
+
+    function computeGuidance(proc, med, dfg) {
+      const rawAction = proc.cells[med.colKey];
+      let statusKey = "poursuite";
+      let statusLabel = "POURSUITE DU TRAITEMENT";
+      let statusIcon = "✓";
+      let beforeMain = "Aucun arrêt requis";
+      let beforeSub = `Poursuivre ${med.title} aux doses habituelles.`;
+      let afterMain = "Poursuite continue";
+      let afterSub = "Aucune modification post-geste.";
+      let showDfg = false;
+
+      if (rawAction === "poursuite_ou_adaptation") {
+        statusKey = "adaptation";
+        statusLabel = proc.id === "genou" ? "POURSUITE (ADAPTATION SI LAVAGE)" : "POURSUITE (ADAPTATION SI CAPSULODISTENSION)";
+        statusIcon = "◐";
+        beforeMain = proc.id === "genou" ? "Infiltration simple : Poursuite • Lavage : Sauter veille au soir + matin" : "Infiltration simple : Poursuite • Capsulodistension : Sauter veille au soir + matin";
+        beforeSub = med.rules.adaptation.detail;
+        afterMain = "Reprise ≥ H+6 (si adaptation)";
+        afterSub = med.rules.repriseAdaptation || med.rules.reprise;
+      } else if (rawAction === "adaptation") {
+        statusKey = "adaptation";
+        statusLabel = "ADAPTATION DU TRAITEMENT";
+        statusIcon = "⚡";
+        beforeMain = med.rules.adaptation.text;
+        beforeSub = med.rules.adaptation.detail || "";
+        afterMain = med.rules.repriseAdaptation || med.rules.reprise;
+        afterSub = "Selon protocole RFE GIHP / SFAR 2026.";
+      } else if (rawAction === "arret") {
+        statusKey = "arret";
+        statusLabel = "ARRÊT PRÉ-PROCÉDURAL";
+        statusIcon = "✕";
+        if (med.needsDfgOnStop && med.rules.arret.textByDfg) {
+          showDfg = true;
+          beforeMain = med.rules.arret.textByDfg[dfg];
+        } else {
+          beforeMain = med.rules.arret.text;
+        }
+        beforeSub = med.rules.arret.detail || "";
+        afterMain = med.rules.repriseArret || med.rules.reprise;
+        afterSub = "Reprise après validation de l'hémostase.";
+      }
+
+      const crText = `[Protocole Anticoagulants Cochin Radio B] ${proc.title} sous ${med.title} (${med.brands}) : ${statusLabel}. Avant : ${beforeMain}. Reprise : ${afterMain}`;
+
+      return { statusKey, statusLabel, statusIcon, beforeMain, beforeSub, afterMain, afterSub, showDfg, crText };
+    }
+
+    function renderDecisionResult() {
+      const proc = PROCEDURES.find(p => p.id === selectedProcId) || PROCEDURES[0];
+      const med = MEDICATIONS.find(m => m.id === selectedMedId) || MEDICATIONS[0];
+      const g = computeGuidance(proc, med, selectedDfg);
+      const plan = buildDatedPlan(proc, med, selectedDfg, g);
+      currentCrText = plan ? buildDatedText(proc, med, g, plan) : g.crText;
+      const planRows = arr => arr.map(s => `
+        <div class="plan-row ${s.kind}">
+          <div class="plan-date">${stepDateHtml(s)}</div>
+          <div class="plan-text">${s.text}</div>
+        </div>`).join("");
+
+      const container = document.getElementById("decisionResultContainer");
+      container.innerHTML = `
+        <div class="result-hero status-${g.statusKey}">
+          <div class="verdict-strip status-${g.statusKey}">
+            <div class="verdict-left">
+              <div class="verdict-badge-icon">${g.statusIcon}</div>
+              <div class="verdict-texts">
+                <div class="verdict-pair">${proc.title} • ${med.title}</div>
+                <div class="verdict-action">${g.statusLabel}</div>
+              </div>
+            </div>
+            <button type="button" class="copy-mini-btn" onclick="copyCurrentCr(this)">📋 Copier</button>
+          </div>
+
+          ${g.showDfg ? `
+            <div class="dfg-inline-bar">
+              <span class="dfg-inline-label">Fonction rénale (DFG) :</span>
+              <div class="dfg-inline-pills">
+                <button type="button" class="dfg-chip ${selectedDfg === 'gt50' ? 'active' : ''}" onclick="setDfg('gt50')">≥ 50 mL/min</button>
+                <button type="button" class="dfg-chip ${selectedDfg === '30to50' ? 'active' : ''}" onclick="setDfg('30to50')">30 – 49</button>
+                <button type="button" class="dfg-chip ${selectedDfg === 'lt30' ? 'active' : ''}" onclick="setDfg('lt30')">&lt; 30</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="before-after-grid">
+            <div class="ba-box">
+              <span class="ba-kicker">Avant le geste</span>
+              <div class="ba-main">${g.beforeMain}</div>
+              ${g.beforeSub ? `<div class="ba-sub">${g.beforeSub}</div>` : ''}
+            </div>
+            <div class="ba-box">
+              <span class="ba-kicker">Reprise après le geste</span>
+              <div class="ba-main">${g.afterMain}</div>
+              ${g.afterSub ? `<div class="ba-sub">${g.afterSub}</div>` : ''}
+            </div>
+          </div>
+
+          ${plan ? `
+            <div class="plan-box">
+              <span class="plan-kicker">Planning daté — geste le ${fmtDayLong(procDate)}</span>
+              ${plan.before.length ? planRows(plan.before) : ''}
+              ${plan.after.length ? planRows(plan.after) : ''}
+              <button type="button" class="plan-copy-btn" onclick="copyCurrentCr(this)">📋 Copier le texte avec les dates</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      renderDateCard();
+    }
+
+    // =================================================================
+    // DATE DE L'INTERVENTION
+    // =================================================================
+    function todayMidnight() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+    function fmtLong(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+    function fmtDay(d) { return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); }
+    function fmtDayLong(d) { return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
+    function relLabel(o) { return o === 0 ? "J0" : (o > 0 ? `J+${o}` : `J${o}`); }
+
+    // Renvoie { before: [...], after: [...] } avec dates absolues, ou null
+    function buildDatedPlan(proc, med, dfg, g) {
+      if (!procDate) return null;
+      const d = DATED[med.id] || {};
+      const raw = proc.cells[med.colKey];
+      let before = [], after = [];
+      if (raw === "poursuite") {
+        before = [[0, 0, "Poursuite du traitement sans interruption", "info"]];
+      } else if (raw === "adaptation" || raw === "poursuite_ou_adaptation") {
+        before = d.adaptation || [[0, 0, "Poursuite du traitement sans interruption", "info"]];
+        after = d.adaptation ? (d.repriseAdaptation || d.reprise || []) : [];
+        if (raw === "poursuite_ou_adaptation") {
+          const cond = proc.id === "genou" ? "lavage" : "capsulodistension";
+          before = [[0, 0, `Infiltration simple : poursuite du traitement`, "info"]]
+            .concat(before.map(s => [s[0], s[1], `Si ${cond} : ${s[2].charAt(0).toLowerCase()}${s[2].slice(1)}`, s[3]]));
+          after = after.map(s => [s[0], s[1], `Si ${cond} : ${s[2].charAt(0).toLowerCase()}${s[2].slice(1)}`, s[3]]);
+        }
+      } else if (raw === "arret") {
+        before = d.arretByDfg ? d.arretByDfg[dfg] : (d.arret || []);
+        after = d.repriseArret || d.reprise || [];
+      }
+      const mk = s => ({ from: addDays(procDate, s[0]), to: addDays(procDate, s[1]), o1: s[0], o2: s[1], text: s[2], kind: s[3] });
+      return { before: before.map(mk), after: after.map(mk) };
+    }
+
+    function stepDateHtml(s) {
+      if (s.o1 === s.o2) return `${fmtDay(s.from)}<small>${relLabel(s.o1)}</small>`;
+      return `${fmtDay(s.from)} → ${fmtDay(s.to)}<small>${relLabel(s.o1)} / ${relLabel(s.o2)}</small>`;
+    }
+    function stepDateText(s) {
+      if (s.o1 === s.o2) return `${fmtDayLong(s.from)} (${relLabel(s.o1)})`;
+      return `${fmtDayLong(s.from)} ou ${fmtDayLong(s.to)} (${relLabel(s.o1)} / ${relLabel(s.o2)})`;
+    }
+
+    function buildDatedText(proc, med, g, plan) {
+      const lines = [];
+      lines.push(`Geste : ${proc.title} (${proc.subtitle}) — prévu le ${fmtLong(procDate)}`);
+      lines.push(`Traitement : ${med.title} (${med.brands})${g.showDfg ? ` — DFG ${({ gt50: "≥ 50", "30to50": "30–49", lt30: "< 30" })[selectedDfg]} mL/min` : ""}`);
+      lines.push(`Conduite : ${g.statusLabel}`);
+      if (plan.before.length) {
+        lines.push("", "Avant le geste :");
+        plan.before.forEach(s => lines.push(`• ${stepDateText(s)} : ${s.text}`));
+      }
+      if (plan.after.length) {
+        lines.push("", "Après le geste :");
+        plan.after.forEach(s => lines.push(`• ${stepDateText(s)} : ${s.text}`));
+      }
+      lines.push("", "Protocole Anticoagulants & AAP — Cochin Radio B (RFE GIHP / SFAR).");
+      return lines.join("\n");
+    }
+
+    function renderDateCard() {
+      const card = document.getElementById("dateCard");
+      card.classList.toggle("has-date", !!procDate);
+      const head = `
+        <div class="date-head">
+          <h2 class="date-head-title">📅 Date du geste<span class="date-optional">facultatif</span></h2>
+          ${calOpen ? `<button type="button" class="date-ghost-btn" onclick="toggleCal(false)">Fermer</button>` : ""}
+        </div>`;
+
+      if (!procDate && !calOpen) {
+        card.innerHTML = `
+          <button type="button" class="date-fold-btn" onclick="toggleCal(true)">
+            <span>📅 Date du geste <span class="date-optional">facultatif</span></span>
+            <span class="date-fold-cta">Choisir ›</span>
+          </button>`;
+        return;
+      }
+
+      if (procDate && !calOpen) {
+        card.innerHTML = head + `
+          <div class="date-summary">
+            <span class="date-summary-value">${fmtLong(procDate)}</span>
+            <button type="button" class="date-ghost-btn" onclick="toggleCal(true)">Modifier</button>
+            <button type="button" class="date-ghost-btn" onclick="clearProcDate()" aria-label="Effacer la date">✕</button>
+          </div>`;
+        return;
+      }
+
+      // Repères à afficher sur le calendrier
+      const marks = {};
+      const proc = PROCEDURES.find(p => p.id === selectedProcId) || PROCEDURES[0];
+      const med = MEDICATIONS.find(m => m.id === selectedMedId) || MEDICATIONS[0];
+      const plan = procDate ? buildDatedPlan(proc, med, selectedDfg, computeGuidance(proc, med, selectedDfg)) : null;
+      if (plan) {
+        plan.before.concat(plan.after).forEach(s => {
+          if (s.kind === "info" || s.o1 === 0) return;
+          marks[s.from.toDateString()] = s.kind;
+        });
+      }
+
+      const y = calMonth.getFullYear(), m = calMonth.getMonth();
+      const first = new Date(y, m, 1);
+      const lead = (first.getDay() + 6) % 7; // lundi = 0
+      const nDays = new Date(y, m + 1, 0).getDate();
+      const today = todayMidnight();
+      let cells = ["L", "M", "M", "J", "V", "S", "D"].map(x => `<div class="cal-dow">${x}</div>`).join("");
+      for (let i = 0; i < lead; i++) cells += `<div class="cal-empty"></div>`;
+      for (let day = 1; day <= nDays; day++) {
+        const d = new Date(y, m, day);
+        const dow = (d.getDay() + 6) % 7;
+        const cls = ["cal-day"];
+        if (dow >= 5) cls.push("weekend");
+        if (d < today) cls.push("past");
+        if (sameDay(d, today)) cls.push("today");
+        if (sameDay(d, procDate)) cls.push("selected");
+        const mk = marks[d.toDateString()];
+        if (mk === "stop") cls.push("mk-stop");
+        if (mk === "reprise") cls.push("mk-reprise");
+        cells += `<button type="button" class="${cls.join(" ")}" onclick="pickProcDate(${y},${m},${day})">${day}</button>`;
+      }
+
+      card.innerHTML = head + `
+        <div class="cal-nav">
+          <button type="button" class="cal-arrow" onclick="shiftCalMonth(-1)" aria-label="Mois précédent">‹</button>
+          <span class="cal-month">${calMonth.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</span>
+          <button type="button" class="cal-arrow" onclick="shiftCalMonth(1)" aria-label="Mois suivant">›</button>
+        </div>
+        <div class="cal-grid">${cells}</div>
+        ${procDate ? `<div class="cal-legend"><span><i style="background:var(--arret)"></i>Arrêt / dernière prise</span><span><i style="background:var(--poursuite)"></i>Reprise</span></div>` : ""}`;
+    }
+
+    function shiftCalMonth(n) {
+      calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1);
+      renderDateCard();
+    }
+    function toggleCal(open) {
+      calOpen = open;
+      if (open && procDate) calMonth = new Date(procDate.getFullYear(), procDate.getMonth(), 1);
+      renderDateCard();
+    }
+    function pickProcDate(y, m, d) {
+      procDate = new Date(y, m, d);
+      calOpen = false;
+      renderDecisionResult();
+    }
+    function clearProcDate() {
+      procDate = null;
+      calOpen = false;
+      calMonth = (() => { const d = todayMidnight(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+      renderDecisionResult();
+    }
+
+    function copyCurrentCr(btn) {
+      if (!currentCrText) return;
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "✓ Copié";
+        btn.classList.add("done");
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1500);
+      };
+      const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = currentCrText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(currentCrText).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    // =================================================================
+    // TABLEAU MOBILE (CARTES) + DESKTOP (GRILLE)
+    // =================================================================
+
+    function formatBadgeCell(procId, colKey, val, proc) {
+      const medMap = {
+        aspirine: "aspirine",
+        autre_aap: "clopidogrel",
+        bitherapie_aap: "bitherapie_aap",
+        avk: "warfarine",
+        aod: "aod_xaban",
+        hbpm: "hbpm",
+        hnf_sc: "hnf_sc",
+        hnf_ivse: "hnf_ivse"
+      };
+      const targetMedId = medMap[colKey] || "aspirine";
+      const clickAttr = `onclick="jumpToSimulator('${procId}', '${targetMedId}')"`;
+
+      if (val === "poursuite") {
+        return `<span class="badge-cell poursuite" ${clickAttr}>✓ Poursuite</span>`;
+      }
+      if (val === "adaptation") {
+        return `<span class="badge-cell adaptation" ${clickAttr}>✓ Adaptation</span>`;
+      }
+      if (val === "arret") {
+        return `<span class="badge-cell arret" ${clickAttr}>✕ Arrêt</span>`;
+      }
+      if (val === "poursuite_ou_adaptation") {
+        const sub = proc.id === "genou" ? "Adapt. si lavage" : "Adapt. si distension";
+        return `<span class="badge-cell adaptation" ${clickAttr}>✓ Poursuite / ${sub}</span>`;
+      }
+      return "—";
+    }
+
+    function jumpToSimulator(procId, medId) {
+      selectedProcId = procId;
+      selectedMedId = medId;
+      const p = PROCEDURES.find(x => x.id === procId);
+      if (p) {
+        selectedCat = p.category;
+        document.getElementById("selectedProcLabel").textContent = p.title;
+      }
+      const m = MEDICATIONS.find(x => x.id === medId);
+      if (m) {
+        document.getElementById("selectedMedLabel").textContent = m.title;
+      }
+      renderCategoryPills();
+      renderProcedureChoices();
+      renderMedChoices();
+      renderDecisionResult();
+      switchTab("assistant");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderAllMatrices() {
+      const q = (document.getElementById("matrixSearchInput").value || "").toLowerCase().trim();
+      const filtered = PROCEDURES.filter(p => {
+        const matchCat = matrixCat === "Tous" || p.category === matrixCat;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      // 1. Mobile Cards View
+      const mobileContainer = document.getElementById("mobileMatrixContainer");
+      mobileContainer.innerHTML = filtered.map(p => `
+        <div class="m-proc-card">
+          <div class="m-proc-top">
+            <div>
+              <h3 class="m-proc-title">${p.title}</h3>
+              <div style="font-size:11.5px; color:var(--ink-muted); margin-top:1px;">${p.subtitle}</div>
+            </div>
+            <span class="m-proc-cat">${p.category}</span>
+          </div>
+          <div class="m-med-grid">
+            <div class="m-med-cell" onclick="jumpToSimulator('${p.id}', 'aspirine')">
+              <span class="m-med-name">Aspirine</span>
+              ${formatBadgeCell(p.id, 'aspirine', p.cells.aspirine, p)}
+            </div>
+            <div class="m-med-cell" onclick="jumpToSimulator('${p.id}', 'clopidogrel')">
+              <span class="m-med-name">Autre AAP</span>
+              ${formatBadgeCell(p.id, 'autre_aap', p.cells.autre_aap, p)}
+            </div>
+            <div class="m-med-cell" onclick="jumpToSimulator('${p.id}', 'bitherapie_aap')">
+              <span class="m-med-name">Aspirine+AAP</span>
+              ${formatBadgeCell(p.id, 'bitherapie_aap', p.cells.bitherapie_aap, p)}
+            </div>
+            <div class="m-med-cell" onclick="jumpToSimulator('${p.id}', 'warfarine')">
+              <span class="m-med-name">AVK</span>
+              ${formatBadgeCell(p.id, 'avk', p.cells.avk, p)}
+            </div>
+            <div class="m-med-cell" onclick="jumpToSimulator('${p.id}', 'aod_xaban')">
+              <span class="m-med-name">AOD</span>
+              ${formatBadgeCell(p.id, 'aod', p.cells.aod, p)}
+            </div>
+            <div class="m-med-cell" onclick="jumpToSimulator('${p.id}', 'hbpm')">
+              <span class="m-med-name">Héparines</span>
+              ${formatBadgeCell(p.id, 'hbpm', p.cells.hbpm, p)}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // 2. Desktop Table View
+      const table = document.getElementById("fullMatrixTable");
+      const thead = `
+        <thead>
+          <tr>
+            <th rowspan="2">Geste interventionnel</th>
+            <th colspan="3">Anti-agrégant plaquettaire (AAP)</th>
+            <th>AVK</th>
+            <th>AOD</th>
+            <th>Héparines</th>
+          </tr>
+          <tr class="sub-header">
+            <th><strong>Aspirine seul</strong><br>Kardégic®, Résitune®</th>
+            <th><strong>Autre AAP</strong><br>Plavix®, Efient®, Brilique®</th>
+            <th><strong>Aspirine + AAP</strong><br>Duoplavin®</th>
+            <th>Coumadine®, Préviscan®, Sintrom®</th>
+            <th>Eliquis®, Xarelto®, Lixiana®, Pradaxa®</th>
+            <th>HBPM (Lovenox®), HNF SC / IVSE</th>
+          </tr>
+        </thead>
+      `;
+
+      const tbody = `
+        <tbody>
+          ${filtered.map(p => `
+            <tr>
+              <td class="proc-cell" onclick="jumpToSimulator('${p.id}', '${selectedMedId}')">
+                <div>${p.title}</div>
+                <div style="font-size:10px; color:var(--ink-muted); font-weight:500;">${p.category}</div>
+              </td>
+              <td>${formatBadgeCell(p.id, 'aspirine', p.cells.aspirine, p)}</td>
+              <td>${formatBadgeCell(p.id, 'autre_aap', p.cells.autre_aap, p)}</td>
+              <td>${formatBadgeCell(p.id, 'bitherapie_aap', p.cells.bitherapie_aap, p)}</td>
+              <td>${formatBadgeCell(p.id, 'avk', p.cells.avk, p)}</td>
+              <td>${formatBadgeCell(p.id, 'aod', p.cells.aod, p)}</td>
+              <td>${formatBadgeCell(p.id, 'hbpm', p.cells.hbpm, p)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      table.innerHTML = thead + tbody;
+    }
+
+    (function init() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved) applyTheme(saved);
+      } catch (e) {}
+
+      renderCategoryPills();
+      renderProcedureChoices();
+      renderMedChoices();
+      renderDecisionResult();
+      renderAllMatrices();
+    })();
+  </script>
+</body>
+</html>
